@@ -1,0 +1,11 @@
+Medido com o notebook na tomada (perfil de energia balanced), em 22/11/2026.
+Rodada cpu4_tomada: 200 fotos do teste final (semente 0), 200 com resposta 200, dispositivo do servidor cpu
+Fotos: 1900×1425 px (mediana), 1414 kB (mediana), de 498 a 2206 kB
+Tempos em ms:
+  ponta a ponta (cliente)  mediana   472.8 | p95   569.0 | média   478.4 | mín  392.1 | máx   705.3
+  servidor                 mediana   469.1 | p95   565.6 | média   474.9 | mín  389.0 | máx   699.1
+    leitura e EXIF         mediana    28.5 | p95    38.3 | média    29.1 | mín   18.9 | máx    50.4
+    YOLO11                 mediana    79.8 | p95   134.9 | média    88.2 | mín   61.5 | máx   158.1
+    ResNet18 (5 + espelho) mediana   269.6 | p95   337.1 | média   274.7 | mín  227.4 | máx   413.2
+    montagem da resposta   mediana    81.3 | p95   106.0 | média    82.9 | mín   64.9 | máx   128.5
+  rede (ida e volta − servidor) mediana     3.3 | p95     4.8 | média     3.5 | mín    2.5 | máx     6.7
