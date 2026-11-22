@@ -76,6 +76,9 @@ def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache-csv", default=None,
                     help="padrão: cache_singleview_256 (img-size <= 224) ou cache_singleview_448")
+    ap.add_argument("--cache-chaves", default=None,
+                    help="CSV de onde sortear o teste final; padrão: o próprio cache. Use o cache completo "
+                         "quando este tiver menos animais, para manter o mesmo teste final")
     ap.add_argument("--saida", default=None, help="padrão: modelos_singleview_v2_<modo-sticker>/")
     ap.add_argument("--modo-sticker", choices=["todos", "so", "nao"], default="todos")
     ap.add_argument("--backbone", choices=list(BACKBONES), default="resnet18")
@@ -325,7 +328,8 @@ def main():
     tamanho_cache = Image.open(df_todo["cache_path"].iloc[0]).size[0]
 
     # teste final sorteado sobre TODOS os animais do cache -> os mesmos em qualquer configuração
-    chaves = np.array(sorted(df_todo["key"].unique()))
+    df_chaves = pd.read_csv(args.cache_chaves) if args.cache_chaves else df_todo
+    chaves = np.array(sorted(df_chaves["key"].unique()))
     rng = np.random.default_rng(SEED_HOLDOUT)
     chaves_hold = set(rng.choice(chaves, size=int(round(args.holdout * len(chaves))), replace=False))
 
@@ -340,7 +344,7 @@ def main():
     hold_df = df[df["key"].isin(chaves_hold)].reset_index(drop=True)
     dev_df = df[~df["key"].isin(chaves_hold)].reset_index(drop=True)
 
-    config = {k: v for k, v in vars(args).items() if k not in ("cache_csv", "saida")}
+    config = {k: v for k, v in vars(args).items() if k not in ("cache_csv", "cache_chaves", "saida")}
     print(f"  CNN Single-View v2 — {args.folds} folds, até {args.epocas} épocas, device {DEVICE}"
           + (f" ({torch.cuda.get_device_name(0)})" if DEVICE.type == "cuda" else ""))
     print(f"  config: {json.dumps(config)}")

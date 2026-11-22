@@ -1,0 +1,297 @@
+=== Início: 06/11 16:23
+=== B. MLP: 06/11 16:23
+  MLP v2 — 5 folds por animal | 5016 imagens | 5015 animais | 12288 pixels | leitura 5 s
+    Fold 1: MAE  29.00 kg | R² 0.169 | 17 iterações | 10 s
+    Fold 2: MAE  29.67 kg | R² 0.132 | 14 iterações | 15 s
+    Fold 3: MAE  29.91 kg | R² 0.052 | 19 iterações | 19 s
+    Fold 4: MAE  28.81 kg | R² 0.205 | 13 iterações | 23 s
+    Fold 5: MAE  30.24 kg | R² 0.026 | 21 iterações | 27 s
+
+============================================================
+  MLP com PCA (5 folds, out-of-fold)
+============================================================
+  MAE       : 29.53 kg  (IC95% bootstrap 28.81-30.30)
+  RMSE      : 39.88 kg
+  R²        : 0.1188
+  Pearson r : 0.3953
+  MAPE      : 19.5 %
+  Acc ±10%  : 36.3 %
+  80% das predições erram até ±45.9kg (±29.3%)
+  Viés nos 10% mais leves: +45.7kg | mais pesados: -70.4kg
+  Faixa predita 36-420kg vs real 36-420kg
+
+  Classificação por faixa (cortes 130/190 kg)
+    faixa (kg)  precisão  recall     F1      n
+          <130     0.555   0.279  0.371   1133
+       130-190     0.572   0.859  0.687   2715
+         >=190     0.481   0.153  0.232   1168
+    F1 macro 0.430 | F1 ponderado 0.510 | acurácia balanceada 0.430
+    Matriz de confusão (linha = real, coluna = predito, ordem <130 / 130-190 / >=190):
+          <130    316    794     23
+       130-190    214   2331    170
+         >=190     39    950    179
+  Detecção de pesados (>= 230 kg): precisão 0.143 | recall 0.008 | F1 0.015 (254 pesados reais, 14 apontados pelo modelo)
+
+  MAE entre dobras: 29.53 ± 0.60 kg
+  Resultados em: /home/gustavo/Imagens/Tccgados/TCC/modelos/modelos_mlp_v2_sticker | 0.4 min
+=== A. Cache do YOLO: 06/11 16:24
+  Fotos idênticas: 54 imagens em 27 grupos (removidas)
+  7411 imagens | 0 já feitas | 7411 pendentes -> dados/cache_singleview_yolo_256
+    500/7411 | 223 ms por imagem
+    1000/7411 | 222 ms por imagem
+    1500/7411 | 222 ms por imagem
+    2000/7411 | 222 ms por imagem
+    2500/7411 | 222 ms por imagem
+    3000/7411 | 222 ms por imagem
+    3500/7411 | 221 ms por imagem
+    4000/7411 | 222 ms por imagem
+    4500/7411 | 222 ms por imagem
+    5000/7411 | 222 ms por imagem
+    5500/7411 | 223 ms por imagem
+    6000/7411 | 223 ms por imagem
+    6500/7411 | 224 ms por imagem
+    7000/7411 | 224 ms por imagem
+
+  Válidas: 7348 de 4978 animais | sem animal detectado: 63
+  Vista: {'side': 4967, 'rear': 2381} | Lote: {'B4': 3808, 'B3': 2545, 'B2': 995}
+  Tempo: 27.8 min | CSV: dados/cache_singleview_yolo_256/dataset_singleview_cache.csv
+=== Treino: 06/11 16:52
+  CNN Single-View v2 — 5 folds, até 30 épocas, device cuda (NVIDIA GeForce RTX 4050 Laptop GPU)
+  config: {"modo_sticker": "nao", "backbone": "resnet18", "img_size": 224, "batch": 32, "cabeca": 256, "dropout": 0.4, "lr_cabeca": 0.0003, "lr_backbone": 3e-05, "wd": 0.0001, "perda": "smoothl1", "aug": "leve", "mixup": 0.0, "ema": 0.0, "epocas": 30, "paciencia": 8, "pesado_limiar": 230.0, "pesado_repeticoes": 1, "folds": 5, "holdout": 0.15, "avaliar_holdout": true}
+  desenvolvimento: 6245 imgs (4233 animais) | teste final: 1103 imgs (745 animais) | cache 256px
+  escalares: ['log_area_norm', 'log_altura_rel', 'log_largura_rel', 'sexo_M']
+
+  ── Fold 1 ── do zero | treino=4469 val_interna=491 teste=1285 imgs
+    Época 01/30 | loss 0.3842 | val MAE  27.67kg | lr 3.0e-04 | 4s  * melhor
+    Época 02/30 | loss 0.3509 | val MAE  26.85kg | lr 3.0e-04 | 3s  * melhor
+    Época 03/30 | loss 0.3439 | val MAE  25.10kg | lr 3.0e-04 | 8s  * melhor
+    Época 04/30 | loss 0.2986 | val MAE  23.77kg | lr 2.9e-04 | 8s  * melhor
+    Época 05/30 | loss 0.2753 | val MAE  23.45kg | lr 2.9e-04 | 8s  * melhor
+    Época 06/30 | loss 0.2666 | val MAE  23.62kg | lr 2.8e-04 | 8s
+    Época 07/30 | loss 0.2526 | val MAE  23.34kg | lr 2.7e-04 | 8s  * melhor
+    Época 08/30 | loss 0.2403 | val MAE  23.37kg | lr 2.6e-04 | 7s
+    Época 09/30 | loss 0.2359 | val MAE  23.54kg | lr 2.5e-04 | 8s
+    Época 10/30 | loss 0.2215 | val MAE  23.60kg | lr 2.3e-04 | 8s
+    Época 11/30 | loss 0.2181 | val MAE  23.28kg | lr 2.2e-04 | 8s  * melhor
+    Época 12/30 | loss 0.2042 | val MAE  22.91kg | lr 2.1e-04 | 8s  * melhor
+    Época 13/30 | loss 0.2033 | val MAE  24.03kg | lr 1.9e-04 | 8s
+    Época 14/30 | loss 0.1925 | val MAE  23.04kg | lr 1.8e-04 | 8s
+    Época 15/30 | loss 0.1841 | val MAE  23.44kg | lr 1.6e-04 | 8s
+    Época 16/30 | loss 0.1770 | val MAE  23.05kg | lr 1.4e-04 | 8s
+    Época 17/30 | loss 0.1725 | val MAE  23.40kg | lr 1.3e-04 | 8s
+    Época 18/30 | loss 0.1655 | val MAE  23.45kg | lr 1.1e-04 | 8s
+    Época 19/30 | loss 0.1567 | val MAE  23.87kg | lr 9.7e-05 | 8s
+    Época 20/30 | loss 0.1565 | val MAE  23.29kg | lr 8.2e-05 | 8s
+    early stopping: 8 épocas sem melhorar
+
+  ── Fold 2 ── do zero | treino=4521 val_interna=493 teste=1231 imgs
+    Época 01/30 | loss 0.3857 | val MAE  28.05kg | lr 3.0e-04 | 4s  * melhor
+    Época 02/30 | loss 0.3477 | val MAE  27.80kg | lr 3.0e-04 | 4s  * melhor
+    Época 03/30 | loss 0.3464 | val MAE  25.80kg | lr 3.0e-04 | 8s  * melhor
+    Época 04/30 | loss 0.2952 | val MAE  24.60kg | lr 2.9e-04 | 8s  * melhor
+    Época 05/30 | loss 0.2803 | val MAE  25.75kg | lr 2.9e-04 | 8s
+    Época 06/30 | loss 0.2701 | val MAE  24.06kg | lr 2.8e-04 | 8s  * melhor
+    Época 07/30 | loss 0.2540 | val MAE  23.47kg | lr 2.7e-04 | 8s  * melhor
+    Época 08/30 | loss 0.2452 | val MAE  22.87kg | lr 2.6e-04 | 8s  * melhor
+    Época 09/30 | loss 0.2372 | val MAE  23.43kg | lr 2.5e-04 | 8s
+    Época 10/30 | loss 0.2258 | val MAE  23.14kg | lr 2.3e-04 | 8s
+    Época 11/30 | loss 0.2190 | val MAE  22.91kg | lr 2.2e-04 | 8s
+    Época 12/30 | loss 0.2105 | val MAE  23.10kg | lr 2.1e-04 | 8s
+    Época 13/30 | loss 0.1999 | val MAE  22.53kg | lr 1.9e-04 | 8s  * melhor
+    Época 14/30 | loss 0.2015 | val MAE  22.94kg | lr 1.8e-04 | 8s
+    Época 15/30 | loss 0.1901 | val MAE  23.11kg | lr 1.6e-04 | 8s
+    Época 16/30 | loss 0.1793 | val MAE  22.52kg | lr 1.4e-04 | 8s  * melhor
+    Época 17/30 | loss 0.1757 | val MAE  23.06kg | lr 1.3e-04 | 8s
+    Época 18/30 | loss 0.1739 | val MAE  22.87kg | lr 1.1e-04 | 8s
+    Época 19/30 | loss 0.1657 | val MAE  22.88kg | lr 9.7e-05 | 8s
+    Época 20/30 | loss 0.1564 | val MAE  22.98kg | lr 8.2e-05 | 8s
+    Época 21/30 | loss 0.1532 | val MAE  22.85kg | lr 6.8e-05 | 8s
+    Época 22/30 | loss 0.1562 | val MAE  23.00kg | lr 5.5e-05 | 8s
+    Época 23/30 | loss 0.1473 | val MAE  22.95kg | lr 4.4e-05 | 8s
+    Época 24/30 | loss 0.1454 | val MAE  23.10kg | lr 3.3e-05 | 8s
+    early stopping: 8 épocas sem melhorar
+
+  ── Fold 3 ── do zero | treino=4507 val_interna=502 teste=1236 imgs
+    Época 01/30 | loss 0.3829 | val MAE  28.64kg | lr 3.0e-04 | 4s  * melhor
+    Época 02/30 | loss 0.3521 | val MAE  26.66kg | lr 3.0e-04 | 5s  * melhor
+    Época 03/30 | loss 0.3408 | val MAE  25.69kg | lr 3.0e-04 | 8s  * melhor
+    Época 04/30 | loss 0.2942 | val MAE  24.87kg | lr 2.9e-04 | 8s  * melhor
+    Época 05/30 | loss 0.2769 | val MAE  24.91kg | lr 2.9e-04 | 8s
+    Época 06/30 | loss 0.2601 | val MAE  25.14kg | lr 2.8e-04 | 8s
+    Época 07/30 | loss 0.2498 | val MAE  24.61kg | lr 2.7e-04 | 8s  * melhor
+    Época 08/30 | loss 0.2382 | val MAE  24.92kg | lr 2.6e-04 | 8s
+    Época 09/30 | loss 0.2230 | val MAE  24.46kg | lr 2.5e-04 | 8s  * melhor
+    Época 10/30 | loss 0.2244 | val MAE  25.06kg | lr 2.3e-04 | 8s
+    Época 11/30 | loss 0.2072 | val MAE  25.31kg | lr 2.2e-04 | 8s
+    Época 12/30 | loss 0.2093 | val MAE  25.11kg | lr 2.1e-04 | 8s
+    Época 13/30 | loss 0.1989 | val MAE  25.67kg | lr 1.9e-04 | 8s
+    Época 14/30 | loss 0.1836 | val MAE  24.77kg | lr 1.8e-04 | 8s
+    Época 15/30 | loss 0.1803 | val MAE  25.11kg | lr 1.6e-04 | 8s
+    Época 16/30 | loss 0.1766 | val MAE  24.74kg | lr 1.4e-04 | 8s
+    Época 17/30 | loss 0.1753 | val MAE  25.30kg | lr 1.3e-04 | 8s
+    early stopping: 8 épocas sem melhorar
+
+  ── Fold 4 ── do zero | treino=4498 val_interna=498 teste=1249 imgs
+    Época 01/30 | loss 0.3898 | val MAE  30.94kg | lr 3.0e-04 | 4s  * melhor
+    Época 02/30 | loss 0.3501 | val MAE  30.77kg | lr 3.0e-04 | 5s  * melhor
+    Época 03/30 | loss 0.3412 | val MAE  27.70kg | lr 3.0e-04 | 8s  * melhor
+    Época 04/30 | loss 0.2983 | val MAE  26.74kg | lr 2.9e-04 | 8s  * melhor
+    Época 05/30 | loss 0.2797 | val MAE  25.98kg | lr 2.9e-04 | 8s  * melhor
+    Época 06/30 | loss 0.2637 | val MAE  26.13kg | lr 2.8e-04 | 8s
+    Época 07/30 | loss 0.2563 | val MAE  25.29kg | lr 2.7e-04 | 8s  * melhor
+    Época 08/30 | loss 0.2439 | val MAE  25.26kg | lr 2.6e-04 | 8s  * melhor
+    Época 09/30 | loss 0.2279 | val MAE  25.58kg | lr 2.5e-04 | 8s
+    Época 10/30 | loss 0.2226 | val MAE  25.66kg | lr 2.3e-04 | 8s
+    Época 11/30 | loss 0.2126 | val MAE  25.28kg | lr 2.2e-04 | 8s
+    Época 12/30 | loss 0.2046 | val MAE  26.04kg | lr 2.1e-04 | 8s
+    Época 13/30 | loss 0.1944 | val MAE  25.73kg | lr 1.9e-04 | 8s
+    Época 14/30 | loss 0.1893 | val MAE  25.34kg | lr 1.8e-04 | 8s
+    Época 15/30 | loss 0.1831 | val MAE  25.43kg | lr 1.6e-04 | 8s
+    Época 16/30 | loss 0.1746 | val MAE  25.78kg | lr 1.4e-04 | 8s
+    early stopping: 8 épocas sem melhorar
+
+  ── Fold 5 ── do zero | treino=4506 val_interna=495 teste=1244 imgs
+    Época 01/30 | loss 0.3987 | val MAE  27.97kg | lr 3.0e-04 | 5s  * melhor
+    Época 02/30 | loss 0.3553 | val MAE  26.40kg | lr 3.0e-04 | 5s  * melhor
+    Época 03/30 | loss 0.3428 | val MAE  25.15kg | lr 3.0e-04 | 8s  * melhor
+    Época 04/30 | loss 0.2977 | val MAE  24.25kg | lr 2.9e-04 | 8s  * melhor
+    Época 05/30 | loss 0.2813 | val MAE  24.32kg | lr 2.9e-04 | 8s
+    Época 06/30 | loss 0.2654 | val MAE  24.03kg | lr 2.8e-04 | 8s  * melhor
+    Época 07/30 | loss 0.2555 | val MAE  23.54kg | lr 2.7e-04 | 8s  * melhor
+    Época 08/30 | loss 0.2465 | val MAE  23.93kg | lr 2.6e-04 | 8s
+    Época 09/30 | loss 0.2345 | val MAE  23.55kg | lr 2.5e-04 | 8s
+    Época 10/30 | loss 0.2255 | val MAE  23.31kg | lr 2.3e-04 | 8s  * melhor
+    Época 11/30 | loss 0.2169 | val MAE  23.56kg | lr 2.2e-04 | 8s
+    Época 12/30 | loss 0.2124 | val MAE  23.72kg | lr 2.1e-04 | 8s
+    Época 13/30 | loss 0.2037 | val MAE  23.60kg | lr 1.9e-04 | 8s
+    Época 14/30 | loss 0.1900 | val MAE  23.62kg | lr 1.8e-04 | 8s
+    Época 15/30 | loss 0.1845 | val MAE  24.12kg | lr 1.6e-04 | 8s
+    Época 16/30 | loss 0.1800 | val MAE  23.74kg | lr 1.4e-04 | 8s
+    Época 17/30 | loss 0.1730 | val MAE  24.17kg | lr 1.3e-04 | 8s
+    Época 18/30 | loss 0.1716 | val MAE  24.07kg | lr 1.1e-04 | 8s
+    early stopping: 8 épocas sem melhorar
+
+============================================================
+  RESULTADO — out-of-fold no desenvolvimento (5 folds)
+============================================================
+    Fold 1: MAE  24.50kg | R² 0.399 | ±10% 41.9% | melhor época 12
+    Fold 2: MAE  25.68kg | R² 0.389 | ±10% 40.5% | melhor época 16
+    Fold 3: MAE  23.31kg | R² 0.404 | ±10% 45.2% | melhor época 9
+    Fold 4: MAE  23.74kg | R² 0.378 | ±10% 42.6% | melhor época 8
+    Fold 5: MAE  22.83kg | R² 0.402 | ±10% 46.2% | melhor época 10
+
+  MAE       : 24.01 kg  (IC95% bootstrap 23.52-24.52)
+  RMSE      : 31.68 kg
+  R²        : 0.3947
+  Pearson r : 0.6316
+  MAPE      : 15.5 %
+  Acc ±10%  : 43.3 %
+  80% das predições erram até ±37.9kg (±24.0%)
+  Viés nos 10% mais leves: +32.8kg | mais pesados: -55.0kg
+  Faixa predita 67-368kg vs real 36-420kg
+
+  Classificação por faixa (cortes 130/190 kg)
+    faixa (kg)  precisão  recall     F1      n
+          <130     0.662   0.442  0.531   1277
+       130-190     0.614   0.843  0.710   3428
+         >=190     0.596   0.264  0.366   1540
+    F1 macro 0.536 | F1 ponderado 0.589 | acurácia balanceada 0.516
+    Matriz de confusão (linha = real, coluna = predito, ordem <130 / 130-190 / >=190):
+          <130    565    703      9
+       130-190    271   2891    266
+         >=190     17   1117    406
+  Detecção de pesados (>= 230 kg): precisão 0.558 | recall 0.080 | F1 0.140 (301 pesados reais, 43 apontados pelo modelo)
+
+============================================================
+  TESTE FINAL — ensemble de 5 modelos, animais nunca usados
+============================================================
+  MAE       : 24.00 kg  (IC95% bootstrap 22.73-25.29)
+  RMSE      : 32.36 kg
+  R²        : 0.4226
+  Pearson r : 0.6579
+  MAPE      : 15.6 %
+  Acc ±10%  : 44.2 %
+  80% das predições erram até ±37.2kg (±23.2%)
+  Viés nos 10% mais leves: +35.9kg | mais pesados: -57.9kg
+  Faixa predita 90-280kg vs real 50-378kg
+
+  Classificação por faixa (cortes 130/190 kg)
+    faixa (kg)  precisão  recall     F1      n
+          <130     0.719   0.385  0.501    226
+       130-190     0.617   0.898  0.732    609
+         >=190     0.677   0.243  0.357    268
+    F1 macro 0.530 | F1 ponderado 0.594 | acurácia balanceada 0.509
+    Matriz de confusão (linha = real, coluna = predito, ordem <130 / 130-190 / >=190):
+          <130     87    137      2
+       130-190     33    547     29
+         >=190      1    202     65
+  Detecção de pesados (>= 230 kg): precisão 0.571 | recall 0.066 | F1 0.118 (61 pesados reais, 7 apontados pelo modelo)
+
+  Modelos, gráficos e resultados em: modelos/modelos_r18_yolo
+=== Avaliação: 06/11 17:04
+  5 modelos | escalares: ['log_area_norm', 'log_altura_rel', 'log_largura_rel', 'sexo_M'] | 1117 fotos
+    200/1117 | 118 ms por foto
+    400/1117 | 119 ms por foto
+    600/1117 | 118 ms por foto
+    800/1117 | 117 ms por foto
+    1000/1117 | 116 ms por foto
+
+Detecção: 1113 de 1117 fotos
+
+Todas as fotos
+  Modelo novo                        n= 1113 | MAE  24.32 kg | MAPE  15.5% | R²  0.397 | ±10%  43.8% | ±20%  72.9% | 80% até  37.6 kg
+  ResNet18 atual, 3 modelos          n= 1113 | MAE  25.53 kg | MAPE  16.8% | R²  0.353 | ±10%  42.0% | ±20%  71.2% | 80% até  39.0 kg
+  EfficientNetV2-S atual, 5 modelos  n= 1113 | MAE  25.50 kg | MAPE  17.4% | R²  0.356 | ±10%  42.0% | ±20%  70.2% | 80% até  40.4 kg
+
+Abaixo de 250 kg
+  Modelo novo                        n= 1072 | MAE  21.78 kg | MAPE  14.8% | R²  0.430 | ±10%  45.3% | ±20%  75.3% | 80% até  35.5 kg
+  ResNet18 atual, 3 modelos          n= 1072 | MAE  22.97 kg | MAPE  16.2% | R²  0.376 | ±10%  43.5% | ±20%  73.6% | 80% até  36.4 kg
+  EfficientNetV2-S atual, 5 modelos  n= 1072 | MAE  23.08 kg | MAPE  16.8% | R²  0.362 | ±10%  43.7% | ±20%  72.4% | 80% até  38.0 kg
+
+Abaixo de 250 kg, sem B3
+  Modelo novo                        n=  702 | MAE  21.13 kg | MAPE  13.8% | R²  0.399 | ±10%  48.1% | ±20%  77.4% | 80% até  35.0 kg
+  ResNet18 atual, 3 modelos          n=  702 | MAE  21.97 kg | MAPE  14.6% | R²  0.356 | ±10%  45.9% | ±20%  76.4% | 80% até  35.7 kg
+  EfficientNetV2-S atual, 5 modelos  n=  702 | MAE  21.53 kg | MAPE  14.7% | R²  0.358 | ±10%  48.6% | ±20%  76.1% | 80% até  33.2 kg
+
+Sem fotos idênticas
+  Modelo novo                        n= 1103 | MAE  24.19 kg | MAPE  15.5% | R²  0.404 | ±10%  43.7% | ±20%  72.9% | 80% até  37.6 kg
+  ResNet18 atual, 3 modelos          n= 1103 | MAE  25.45 kg | MAPE  16.9% | R²  0.356 | ±10%  42.0% | ±20%  71.3% | 80% até  38.9 kg
+  EfficientNetV2-S atual, 5 modelos  n= 1103 | MAE  25.42 kg | MAPE  17.4% | R²  0.358 | ±10%  42.2% | ±20%  70.3% | 80% até  40.4 kg
+
+Diferença de erro, nas mesmas fotos (negativo = o modelo novo erra menos)
+  novo − ResNet18 atual:   -1.21 kg (IC 95%: -1.91 a -0.54)
+  novo − EfficientNet:     -1.19 kg (IC 95%: -2.08 a -0.32)
+
+Duas fotos do mesmo animal (lateral + traseira, média em log)
+  Modelo novo, 361 animais
+    só lateral                       n=  361 | MAE  23.06 kg | MAPE  14.0% | R²  0.341 | ±10%  45.4% | ±20%  75.6% | 80% até  35.2 kg
+    só traseira                      n=  361 | MAE  23.09 kg | MAPE  14.7% | R²  0.377 | ±10%  47.6% | ±20%  75.1% | 80% até  37.4 kg
+    média das duas                   n=  361 | MAE  21.84 kg | MAPE  13.5% | R²  0.415 | ±10%  49.3% | ±20%  77.6% | 80% até  33.5 kg
+    média − lateral:  -1.22 kg (IC 95%: -2.06 a -0.34)
+    média − traseira: -1.25 kg (IC 95%: -2.20 a -0.38)
+    lateral − traseira: -0.03 kg (IC 95%: -1.77 a +1.51)
+  ResNet18 atual, 3 modelos, 361 animais
+    só lateral                       n=  361 | MAE  24.41 kg | MAPE  15.6% | R²  0.301 | ±10%  43.8% | ±20%  72.9% | 80% até  40.4 kg
+    só traseira                      n=  361 | MAE  23.25 kg | MAPE  14.5% | R²  0.367 | ±10%  45.4% | ±20%  75.6% | 80% até  35.3 kg
+    média das duas                   n=  361 | MAE  22.80 kg | MAPE  14.4% | R²  0.386 | ±10%  46.0% | ±20%  76.2% | 80% até  36.0 kg
+    média − lateral:  -1.61 kg (IC 95%: -2.48 a -0.79)
+    média − traseira: -0.46 kg (IC 95%: -1.27 a +0.35)
+    lateral − traseira: +1.15 kg (IC 95%: -0.37 a +2.71)
+  EfficientNetV2-S atual, 5 modelos, 361 animais
+    só lateral                       n=  361 | MAE  24.66 kg | MAPE  16.8% | R²  0.295 | ±10%  44.6% | ±20%  71.7% | 80% até  41.2 kg
+    só traseira                      n=  361 | MAE  21.96 kg | MAPE  13.5% | R²  0.400 | ±10%  49.6% | ±20%  76.5% | 80% até  32.0 kg
+    média das duas                   n=  361 | MAE  21.54 kg | MAPE  14.0% | R²  0.426 | ±10%  52.1% | ±20%  74.0% | 80% até  35.1 kg
+    média − lateral:  -3.11 kg (IC 95%: -4.15 a -2.15)
+    média − traseira: -0.42 kg (IC 95%: -1.38 a +0.58)
+    lateral − traseira: +2.70 kg (IC 95%: +0.97 a +4.57)
+
+Fotos fora do treino, de 453 a 621 kg
+  204.0_r_481_2.6_M.jpg        real   481 kg | estimado   185 kg
+  204.0_s_481_2.6_M.jpg        real   481 kg | estimado   200 kg
+  310_s_453_F.jpg              real   453 kg | estimado   235 kg
+  358_s_465_F.jpg              real   465 kg | estimado   230 kg
+  364_s_481_M.jpg              real   481 kg | estimado   219 kg
+  400_s_621_F.jpg              real   621 kg | estimado   256 kg
+
+  Salvo em modelos/modelos_r18_yolo/uso_real_resumo.txt | 2.5 min
+=== Fim: 06/11 17:06

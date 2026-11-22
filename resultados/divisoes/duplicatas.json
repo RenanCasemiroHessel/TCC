@@ -1,0 +1,38 @@
+{
+ "n": {
+  "B4": 3886,
+  "B3": 2601,
+  "B2": 1026
+ },
+ "md5_entre_lotes": 0,
+ "por_lote": {
+  "B2": {
+   "grupos": 10,
+   "imagens": 21,
+   "pesos_diferentes": 8
+  },
+  "B3": {
+   "grupos": 20,
+   "imagens": 40,
+   "pesos_diferentes": 19
+  },
+  "B4": {
+   "grupos": 1,
+   "imagens": 2,
+   "pesos_diferentes": 1
+  }
+ },
+ "dhash_b3_vs_outros": {
+  "n_b3": 2601,
+  "n_outros": 4912,
+  "dist<=5": 0,
+  "dist<=10": 155,
+  "menor": 6,
+  "mediana": 14.0
+ },
+ "base_usada": {
+  "grupos": 27,
+  "imagens": 54,
+  "pesos_diferentes": 26
+ }
+}

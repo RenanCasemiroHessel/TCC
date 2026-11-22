@@ -12,6 +12,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/predict': 'http://localhost:5000',
+      '/tempo': 'http://localhost:5000',
     },
   },
 })

@@ -1,0 +1,102 @@
+{
+ "url": "http://localhost:5000",
+ "resultados": [
+  {
+   "nome": "valida_lateral",
+   "foto": "100_b4-2_s_149_F.jpg",
+   "sexo": "F",
+   "tempo_ate_tela_ms": 625,
+   "peso": "178.4\nkg",
+   "arroba": "≈ 5,9 @ (peso vivo, 1 @ = 30 kg)",
+   "margem": "Em testes, 8 de cada 10 estimativas erraram até 38 kg",
+   "faixa_tag": "LEVE (< 250 KG)",
+   "avisos": [],
+   "erro": null,
+   "imagens_evidencia": 2,
+   "salvo": "✓ Salvo no histórico do animal 100 (lote B4).",
+   "captura": "resultado_valida_lateral.png"
+  },
+  {
+   "nome": "valida_traseira",
+   "foto": "100_b4-2_r_149_F.jpg",
+   "sexo": "F",
+   "tempo_ate_tela_ms": 623,
+   "peso": "186.2\nkg",
+   "arroba": "≈ 6,2 @ (peso vivo, 1 @ = 30 kg)",
+   "margem": "Em testes, 8 de cada 10 estimativas erraram até 38 kg",
+   "faixa_tag": "LEVE (< 250 KG)",
+   "avisos": [],
+   "erro": null,
+   "imagens_evidencia": 2,
+   "salvo": "✓ Salvo no histórico do animal 100 (lote B4).",
+   "captura": "resultado_valida_traseira.png"
+  },
+  {
+   "nome": "fora_da_faixa",
+   "foto": "244.0_s_218_4.0_F.jpg",
+   "sexo": "F",
+   "tempo_ate_tela_ms": 626,
+   "peso": "278.6\nkg",
+   "arroba": "≈ 9,3 @ (peso vivo, 1 @ = 30 kg)",
+   "margem": "Em testes, 8 de cada 10 estimativas erraram até 38 kg",
+   "faixa_tag": "MÉDIO (250–400 KG)",
+   "avisos": [
+    "⚠ Esse peso está fora da faixa que o modelo conhece bem — a estimativa pode ser menos precisa."
+   ],
+   "erro": null,
+   "imagens_evidencia": 2,
+   "captura": "resultado_fora_da_faixa.png"
+  },
+  {
+   "nome": "outro_animal_cachorro",
+   "foto": "cachorro.jpg",
+   "sexo": "F",
+   "tempo_ate_tela_ms": 622,
+   "peso": "157.6\nkg",
+   "arroba": "≈ 5,3 @ (peso vivo, 1 @ = 30 kg)",
+   "margem": "Em testes, 8 de cada 10 estimativas erraram até 38 kg",
+   "faixa_tag": "LEVE (< 250 KG)",
+   "avisos": [
+    "⚠ Não conseguimos confirmar que o animal da foto é um bovino. Confira a imagem segmentada abaixo: o peso só vale para bovinos."
+   ],
+   "erro": null,
+   "imagens_evidencia": 2,
+   "captura": "resultado_outro_animal_cachorro.png"
+  },
+  {
+   "nome": "sem_animal",
+   "foto": "bus.jpg",
+   "sexo": "F",
+   "tempo_ate_tela_ms": 163,
+   "peso": null,
+   "arroba": null,
+   "margem": null,
+   "faixa_tag": null,
+   "avisos": [],
+   "erro": "⚠ Não encontramos um boi nessa foto. Tire outra com o animal inteiro e visível.",
+   "imagens_evidencia": 0,
+   "captura": "resultado_sem_animal.png"
+  }
+ ],
+ "historico": {
+  "aba": "Histórico (2)",
+  "rebanho": [
+   {
+    "animal": "100",
+    "lote": "Lote B4",
+    "peso": "186.2 kg",
+    "vezes": "2×"
+   }
+  ],
+  "captura_rebanho": "historico_rebanho.png",
+  "animal_titulo": "100",
+  "animal_resumo": "Lote B4 · 2 pesagens estimadas · ganho total: +7.8 kg",
+  "animal_pesagens": [
+   "186.2 kg",
+   "178.4 kg"
+  ],
+  "captura_animal": "historico_animal.png",
+  "localstorage": 2,
+  "apos_recarregar": 1
+ }
+}

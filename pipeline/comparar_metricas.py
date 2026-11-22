@@ -28,6 +28,7 @@ MODELOS = {
         "CNN": "modelos_singleview_v2_sticker/predicoes_oof.npy",
         "Regressão Linear": "modelos_tabulares_v2_sticker/predicoes_oof_lr.npy",
         "XGBoost": "modelos_tabulares_v2_sticker/predicoes_oof_xgboost.npy",
+        "MLP com PCA": "modelos_mlp_v2_sticker/predicoes_oof_mlp.npy",
     },
     "sem sticker (7.465 imagens)": {
         "CNN": "modelos_singleview_v2/predicoes_oof.npy",

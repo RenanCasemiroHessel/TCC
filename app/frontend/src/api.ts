@@ -29,3 +29,18 @@ export async function predict(file: File, sexo: Sexo): Promise<PredictResponse> 
   }
   return data
 }
+
+export function reportTiming(id: string, idaVoltaMs: number, ateTelaMs: number, file: File) {
+  fetch('/tempo', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id,
+      ida_volta_ms: Math.round(idaVoltaMs),
+      ate_tela_ms: Math.round(ateTelaMs),
+      bytes: file.size,
+      tipo: file.type,
+      navegador: navigator.userAgent,
+    }),
+  }).catch(() => {})
+}

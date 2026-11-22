@@ -7,7 +7,7 @@ import { ResultCard } from './components/ResultCard'
 import { ErrorBanner } from './components/ErrorBanner'
 import { HistoryPanel } from './components/HistoryPanel'
 import { IdentifyAnimal } from './components/IdentifyAnimal'
-import { predict } from './api'
+import { predict, reportTiming } from './api'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { useHistory } from './hooks/useHistory'
 import { validateImageFile } from './utils/validateFile'
@@ -22,6 +22,7 @@ const WAIT_HINT_DELAY_MS = 7000
 function statusForResult(data: PredictResponse): string {
   const extrapola = data.peso_kg < data.treino_min || data.peso_kg > data.treino_max
   let msg = `Peso estimado: ${data.peso_kg.toFixed(1)} quilos. Faixa ${data.faixa}.`
+  if (!data.bovino_confirmado) msg += ' Não foi possível confirmar que o animal é um bovino; confira a imagem.'
   if (extrapola) msg += ' Fora da faixa que o modelo conhece bem, estimativa menos precisa.'
   return msg
 }
@@ -95,9 +96,15 @@ function App() {
     setStatus('Analisando a imagem…')
 
     try {
+      const t0 = performance.now()
       const data = await predict(file, sexo)
+      const t1 = performance.now()
       setResult(data)
       setStatus(statusForResult(data))
+      // dois quadros: o primeiro agenda a pintura, o segundo começa depois dela
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => reportTiming(data.medicao_id, t1 - t0, performance.now() - t0, file)),
+      )
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       setError(message)

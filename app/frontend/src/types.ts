@@ -8,6 +8,8 @@ export interface PredictResponse {
   treino_max: number
   img_original: string
   img_segmentada: string
+  medicao_id: string
+  bovino_confirmado: boolean
 }
 
 export interface PredictError {

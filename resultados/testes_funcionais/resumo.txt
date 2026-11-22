@@ -1,0 +1,52 @@
+Testes funcionais pela API (http://localhost:5000), 134 fotos
+
+[valida] 100 fotos | recusadas (422): 0 | com peso: 100
+   campos completos (peso, faixa, margem, imagens): 100 de 100 | aviso de espécie: 14 | aviso de faixa: 0
+   diferença para a avaliação: máx 0.00 kg, mediana 0.00 kg
+[sem_animal] 7 fotos | recusadas (422): 7 | com peso: 0
+     bus.jpg                                                      exemplo do Ultralytics (pessoas, ônibus)      status 422 peso nan espécie_ok None aviso_faixa None
+     zidane.jpg                                                   exemplo do Ultralytics (pessoas, ônibus)      status 422 peso nan espécie_ok None aviso_faixa None
+     recorte_490_b4-2_r_166_F.jpg                                 faixa da foto da base sem o animal            status 422 peso nan espécie_ok None aviso_faixa None
+     recorte_83_b4-1_r_119_F.jpg                                  faixa da foto da base sem o animal            status 422 peso nan espécie_ok None aviso_faixa None
+     recorte_88_b4-4_r_133_F.jpg                                  faixa da foto da base sem o animal            status 422 peso nan espécie_ok None aviso_faixa None
+     recorte_56_b4-1_r_110_F.jpg                                  faixa da foto da base sem o animal            status 422 peso nan espécie_ok None aviso_faixa None
+     recorte_52_b4-1_r_109_M.jpg                                  faixa da foto da base sem o animal            status 422 peso nan espécie_ok None aviso_faixa None
+[outro_animal] 5 fotos | recusadas (422): 0 | com peso: 5
+   campos completos (peso, faixa, margem, imagens): 5 de 5 | aviso de espécie: 5 | aviso de faixa: 0
+     cachorro.jpg                                                 Wikimedia Commons (CC BY 4.0)                 status 200 peso 157.6 espécie_ok False aviso_faixa False
+     cavalo_1.jpg                                                 Wikimedia Commons (CC BY-SA 4.0)              status 200 peso 187.9 espécie_ok False aviso_faixa False
+     cavalo_2.jpg                                                 Wikimedia Commons (CC BY-SA 2.0)              status 200 peso 201.2 espécie_ok False aviso_faixa False
+     ovelhas.jpg                                                  Wikimedia Commons (CC BY-SA 2.0)              status 200 peso 139.5 espécie_ok False aviso_faixa False
+     cabra.jpg                                                    Wikimedia Commons (CC BY-SA 2.0)              status 200 peso 184.2 espécie_ok False aviso_faixa False
+[varios] 12 fotos | recusadas (422): 1 | com peso: 11
+   campos completos (peso, faixa, margem, imagens): 11 de 11 | aviso de espécie: 5 | aviso de faixa: 0
+   diferença para a avaliação: máx 0.00 kg, mediana 0.00 kg
+     rebanho_bovinos_1.jpg                                        Wikimedia Commons (CC BY 4.0)                 status 200 peso 153.0 espécie_ok True aviso_faixa False
+     rebanho_bovinos_2.jpg                                        Wikimedia Commons (CC BY-SA 2.0)              status 422 peso nan espécie_ok None aviso_faixa None
+     115_b4-3_r_144_F.jpg                                         teste final da base (2 instâncias detectadas) status 200 peso 144.0 espécie_ok True aviso_faixa False
+     120_b4-4_r_142_F.jpg                                         teste final da base (2 instâncias detectadas) status 200 peso 182.6 espécie_ok False aviso_faixa False
+     123_b4-1_r_131_F.jpg                                         teste final da base (2 instâncias detectadas) status 200 peso 153.6 espécie_ok False aviso_faixa False
+     123_b4-3_r_146_F.jpg                                         teste final da base (2 instâncias detectadas) status 200 peso 150.3 espécie_ok False aviso_faixa False
+     133_b4-4_r_146_F.jpg                                         teste final da base (2 instâncias detectadas) status 200 peso 178.0 espécie_ok False aviso_faixa False
+     140_b4-4_r_147_F.jpg                                         teste final da base (2 instâncias detectadas) status 200 peso 168.9 espécie_ok True aviso_faixa False
+     141_b4-4_r_148_M.jpg                                         teste final da base (3 instâncias detectadas) status 200 peso 173.7 espécie_ok False aviso_faixa False
+     149_b4-1_r_140_F.jpg                                         teste final da base (2 instâncias detectadas) status 200 peso 144.2 espécie_ok True aviso_faixa False
+     155_b4-2_s_174_F.jpg                                         teste final da base (2 instâncias detectadas) status 200 peso 147.2 espécie_ok True aviso_faixa False
+     158_b4-2_s_166_M.jpg                                         teste final da base (2 instâncias detectadas) status 200 peso 116.5 espécie_ok True aviso_faixa False
+[fora_faixa] 10 fotos | recusadas (422): 0 | com peso: 10
+   campos completos (peso, faixa, margem, imagens): 10 de 10 | aviso de espécie: 0 | aviso de faixa: 5
+   diferença para a avaliação: máx 0.00 kg, mediana 0.00 kg
+     2.0_s_61_1.4_F.jpg                                           teste final da base                           status 200 peso 85.5 espécie_ok True aviso_faixa True
+     244.0_s_218_4.0_F.jpg                                        teste final da base                           status 200 peso 278.6 espécie_ok True aviso_faixa True
+     223_s_273_F.jpg                                              teste final da base                           status 200 peso 278.3 espécie_ok True aviso_faixa True
+     268_s_87_F.jpg                                               teste final da base                           status 200 peso 87.1 espécie_ok True aviso_faixa True
+     204.0_r_481_2.6_M.jpg                                        foto acima de 430 kg (fora dos treinos)       status 200 peso 184.6 espécie_ok True aviso_faixa False
+     204.0_s_481_2.6_M.jpg                                        foto acima de 430 kg (fora dos treinos)       status 200 peso 200.2 espécie_ok True aviso_faixa False
+     310_s_453_F.jpg                                              foto acima de 430 kg (fora dos treinos)       status 200 peso 235.2 espécie_ok True aviso_faixa False
+     358_s_465_F.jpg                                              foto acima de 430 kg (fora dos treinos)       status 200 peso 230.2 espécie_ok True aviso_faixa False
+     364_s_481_M.jpg                                              foto acima de 430 kg (fora dos treinos)       status 200 peso 219.2 espécie_ok True aviso_faixa False
+     400_s_621_F.jpg                                              foto acima de 430 kg (fora dos treinos)       status 200 peso 255.9 espécie_ok True aviso_faixa True
+
+Fotos do teste final com 2 ou mais instâncias de animal: 90 de 1103
+
+Das 90 fotos com 2 ou mais instâncias: em 72 a segunda instância está mais da metade dentro da primeira (o mesmo animal marcado duas vezes, em geral com duas classes); em 18 as instâncias são separadas (outro animal no fundo, com 5% a 37% da área da maior). Nos dois casos o pipeline usa a maior instância.

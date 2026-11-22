@@ -62,3 +62,15 @@ app/static/dist/
 /texto/
 /arquivo/historico_conversas/
 /arquivo/reorganizacao_2026-11-05.csv
+
+# Modelagens da disciplina de IHC (ficam fora do repositório do TCC)
+/docs/
+
+# Registros de tempo gravados pelo servidor do protótipo durante os testes
+/app/medicoes_*.csv
+
+# Capturas com fotos de terceiros (Wikimedia Commons) usadas nos testes funcionais
+/resultados/testes_funcionais/interface/resultado_outro_animal_*.png
+
+# Pacotes dos modelos para a release do GitHub
+/release/

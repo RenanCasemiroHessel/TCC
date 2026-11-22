@@ -1,0 +1,57 @@
+
+Detecção: 1113 de 1117 fotos
+
+Todas as fotos
+  Modelo novo                        n= 1113 | MAE  23.81 kg | MAPE  15.2% | R²  0.418 | ±10%  46.1% | ±20%  74.5% | 80% até  36.4 kg
+  ResNet18 atual, 3 modelos          n= 1113 | MAE  25.53 kg | MAPE  16.8% | R²  0.353 | ±10%  42.0% | ±20%  71.2% | 80% até  39.0 kg
+  EfficientNetV2-S atual, 5 modelos  n= 1113 | MAE  25.50 kg | MAPE  17.4% | R²  0.356 | ±10%  42.0% | ±20%  70.2% | 80% até  40.4 kg
+
+Abaixo de 250 kg
+  Modelo novo                        n= 1072 | MAE  21.34 kg | MAPE  14.5% | R²  0.449 | ±10%  47.8% | ±20%  76.8% | 80% até  34.3 kg
+  ResNet18 atual, 3 modelos          n= 1072 | MAE  22.97 kg | MAPE  16.2% | R²  0.376 | ±10%  43.5% | ±20%  73.6% | 80% até  36.4 kg
+  EfficientNetV2-S atual, 5 modelos  n= 1072 | MAE  23.08 kg | MAPE  16.8% | R²  0.362 | ±10%  43.7% | ±20%  72.4% | 80% até  38.0 kg
+
+Abaixo de 250 kg, sem B3
+  Modelo novo                        n=  702 | MAE  20.44 kg | MAPE  13.3% | R²  0.427 | ±10%  51.7% | ±20%  78.1% | 80% até  34.0 kg
+  ResNet18 atual, 3 modelos          n=  702 | MAE  21.97 kg | MAPE  14.6% | R²  0.356 | ±10%  45.9% | ±20%  76.4% | 80% até  35.7 kg
+  EfficientNetV2-S atual, 5 modelos  n=  702 | MAE  21.53 kg | MAPE  14.7% | R²  0.358 | ±10%  48.6% | ±20%  76.1% | 80% até  33.2 kg
+
+Sem fotos idênticas
+  Modelo novo                        n= 1103 | MAE  23.72 kg | MAPE  15.2% | R²  0.423 | ±10%  46.0% | ±20%  74.4% | 80% até  36.3 kg
+  ResNet18 atual, 3 modelos          n= 1103 | MAE  25.45 kg | MAPE  16.9% | R²  0.356 | ±10%  42.0% | ±20%  71.3% | 80% até  38.9 kg
+  EfficientNetV2-S atual, 5 modelos  n= 1103 | MAE  25.42 kg | MAPE  17.4% | R²  0.358 | ±10%  42.2% | ±20%  70.3% | 80% até  40.4 kg
+
+Diferença de erro, nas mesmas fotos (negativo = o modelo novo erra menos)
+  novo − ResNet18 atual:   -1.72 kg (IC 95%: -2.49 a -0.96)
+  novo − EfficientNet:     -1.69 kg (IC 95%: -2.48 a -0.88)
+
+Duas fotos do mesmo animal (lateral + traseira, média em log)
+  Modelo novo, 361 animais
+    só lateral                       n=  361 | MAE  22.28 kg | MAPE  13.7% | R²  0.401 | ±10%  51.5% | ±20%  75.9% | 80% até  36.2 kg
+    só traseira                      n=  361 | MAE  22.33 kg | MAPE  14.0% | R²  0.388 | ±10%  48.5% | ±20%  76.5% | 80% até  35.4 kg
+    média das duas                   n=  361 | MAE  20.92 kg | MAPE  12.9% | R²  0.455 | ±10%  49.6% | ±20%  78.4% | 80% até  33.9 kg
+    média − lateral:  -1.36 kg (IC 95%: -2.20 a -0.44)
+    média − traseira: -1.41 kg (IC 95%: -2.37 a -0.50)
+    lateral − traseira: -0.06 kg (IC 95%: -1.77 a +1.56)
+  ResNet18 atual, 3 modelos, 361 animais
+    só lateral                       n=  361 | MAE  24.41 kg | MAPE  15.6% | R²  0.301 | ±10%  43.8% | ±20%  72.9% | 80% até  40.4 kg
+    só traseira                      n=  361 | MAE  23.25 kg | MAPE  14.5% | R²  0.367 | ±10%  45.4% | ±20%  75.6% | 80% até  35.3 kg
+    média das duas                   n=  361 | MAE  22.80 kg | MAPE  14.4% | R²  0.386 | ±10%  46.0% | ±20%  76.2% | 80% até  36.0 kg
+    média − lateral:  -1.61 kg (IC 95%: -2.48 a -0.79)
+    média − traseira: -0.46 kg (IC 95%: -1.27 a +0.35)
+    lateral − traseira: +1.15 kg (IC 95%: -0.37 a +2.71)
+  EfficientNetV2-S atual, 5 modelos, 361 animais
+    só lateral                       n=  361 | MAE  24.66 kg | MAPE  16.8% | R²  0.295 | ±10%  44.6% | ±20%  71.7% | 80% até  41.2 kg
+    só traseira                      n=  361 | MAE  21.96 kg | MAPE  13.5% | R²  0.400 | ±10%  49.6% | ±20%  76.5% | 80% até  32.0 kg
+    média das duas                   n=  361 | MAE  21.54 kg | MAPE  14.0% | R²  0.426 | ±10%  52.1% | ±20%  74.0% | 80% até  35.1 kg
+    média − lateral:  -3.11 kg (IC 95%: -4.15 a -2.15)
+    média − traseira: -0.42 kg (IC 95%: -1.38 a +0.58)
+    lateral − traseira: +2.70 kg (IC 95%: +0.97 a +4.57)
+
+Fotos fora do treino, de 453 a 621 kg
+  204.0_r_481_2.6_M.jpg        real   481 kg | estimado   188 kg
+  204.0_s_481_2.6_M.jpg        real   481 kg | estimado   171 kg
+  310_s_453_F.jpg              real   453 kg | estimado   235 kg
+  358_s_465_F.jpg              real   465 kg | estimado   230 kg
+  364_s_481_M.jpg              real   481 kg | estimado   201 kg
+  400_s_621_F.jpg              real   621 kg | estimado   254 kg

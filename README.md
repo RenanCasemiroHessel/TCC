@@ -1,120 +1,153 @@
-# Predição de Peso de Bovinos por Visão Computacional
+# Estimativa não invasiva do peso de bovinos por fotografia
 
 **Trabalho de Conclusão de Curso — Centro Universitário FEI, 2º semestre/2026**
 
 Autores: Gustavo Mendes Franco Lapin Atui · Rafael Takahagi Mendes · Renan Casemiro Hessel
+Orientadora: Profa. Dra. Gabriela Oliveira Biondi
 
 ---
 
 ## Resumo
 
-Sistema que estima o peso corporal de bovinos a partir de uma foto, sem contato físico com o animal. O YOLO11n-seg separa o animal do fundo, e uma rede convolucional estima o peso a partir do recorte, de medidas relativas do animal na foto e do sexo.
+O pipeline estima o peso de um bovino a partir de uma única foto, lateral ou traseira. O YOLO11n-seg separa o animal do fundo, e uma ResNet18 estima o peso a partir do recorte, de medidas da máscara e do sexo informado.
 
-No teste com animais fora do treino, o sistema completo teve **MAE de cerca de 25,5 kg**, com 42,0% das estimativas dentro de ±10% do peso real. Com máscara anotada e marcador de escala, o MAE ficou entre 21,5 e 22,4 kg.
+No teste final da base pública, com animais fora do treino:
 
----
+- **condições do protótipo** (máscara do YOLO11, sem medidas do marcador de escala): conjunto de cinco ResNet18-YOLO com **MAE de 24,19 kg** (MAPE 15,5%) nas 1.103 fotos com detecção;
+- **máscara de referência e medidas do marcador**: conjunto de três ResNet18 com MAE de 22,27 kg nas 1.107 fotos.
 
-## Dataset
-
-- **Fonte:** [BMGF-LivestockWeight-CV](https://www.kaggle.com/datasets/sadhliroomyprime/cattle-weight-detection-model-dataset-12k), baixado via `kagglehub`
-- **Lotes:** B2, B3 e B4
-- **Total:** 7.465 imagens de 5.023 animais, de 36 a 420 kg (média de 163,5 kg)
-- **Vistas:** 5.023 laterais e 2.442 traseiras
-- **Anotações:** máscaras do animal e do marcador de escala, fornecidas pelo dataset
-
-As 6 imagens acima de 430 kg ficaram fora do treino e são usadas só para testar extrapolação.
+Os erros passam de 37 kg abaixo de 100 kg e acima de 250 kg. Os resultados valem para a base pública (gado de Bangladesh, de 36 a 420 kg); não houve validação em campo, com Nelore nem com pesagens sucessivas, e o sistema não substitui a balança.
 
 ---
 
-## Pipeline
+## Base de dados
 
-```
-Foto
-  │
-  ▼
-Máscara do animal (anotada no treino; YOLO11n-seg no uso real)
-  │
-  ▼
-Recorte quadrado com fundo preto + medidas relativas e sexo
-  │
-  ▼
-CNN (ResNet18 ou EfficientNetV2-S) em cada dobra
-  │
-  ▼
-Média das estimativas, com a foto original e espelhada
-  │
-  ▼
-Peso estimado (kg)
-```
+- **Fonte:** [BMGF-LivestockWeight-CV](https://www.kaggle.com/datasets/sadhliroomyprime/cattle-weight-detection-model-dataset-12k), baixada com `kagglehub`, lotes B2, B3 e B4.
+- **Base usada:** 7.465 fotos de 5.023 animais, de 36 a 420 kg. Todos os animais têm foto lateral; 2.442 têm também a traseira. As 6 fotos acima de 430 kg ficam fora de todos os treinos e servem só para testar a extrapolação.
+- **Fotos idênticas:** 27 grupos de arquivos com o mesmo MD5 (54 fotos, 26 grupos com pesos diferentes) foram retirados de todos os treinos. A lista está em [`resultados/divisoes/fotos_identicas_removidas.csv`](resultados/divisoes/fotos_identicas_removidas.csv); a verificação por MD5 e dHash, em `pipeline/verificar_duplicatas.py`.
+- **Divisões:** 15% dos animais (semente 123) formam o teste final; o restante é dividido em dobras agrupadas por animal. O conjunto e a dobra de cada foto em cada modelo estão em [`resultados/divisoes/divisoes_por_imagem.csv`](resultados/divisoes/divisoes_por_imagem.csv).
 
 ---
 
 ## Resultados
 
-### Teste final
+### E1: CNN e linhas de base
 
-Os resultados abaixo usam 15% dos animais, fora do treino e da validação.
+Validação cruzada de 5 dobras agrupadas por animal, mesmas divisões em todos os modelos, 4.970 fotos laterais com marcador visível.
 
-| Modelo | Cenário | MAE (kg) | R² | Ac. ±10% |
-|---|---|---:|---:|---:|
-| ResNet18, 3 modelos, 224 px | Máscara anotada e marcador | 22,41 | 0,510 | 46,7% |
-| ResNet18, 3 modelos, 224 px | **Uso real** (YOLO, sem marcador) | **25,53** | 0,353 | 42,0% |
-| EfficientNetV2-S, 5 modelos, 384 px | Máscara anotada e marcador | 21,54 | 0,542 | 48,3% |
-| EfficientNetV2-S, 5 modelos, 384 px | **Uso real** (YOLO, sem marcador) | **25,50** | 0,356 | 42,0% |
-| ConvNeXt-Tiny, 5 modelos, 384 px | Máscara anotada e marcador | 21,72 | 0,540 | 49,2% |
+| Modelo | MAE (kg) | RMSE (kg) | MAPE | R² | ±10% |
+|---|---:|---:|---:|---:|---:|
+| Previsão constante (mediana do treino) | 32,57 | 42,43 | 22,3% | −0,002 | 33,7% |
+| Previsão constante (média do treino) | 32,62 | 42,40 | 22,6% | −0,000 | 33,5% |
+| MLP com PCA | 28,86 | 38,53 | 18,8% | 0,174 | 35,7% |
+| XGBoost | 24,96 | 32,39 | 16,5% | 0,417 | 40,3% |
+| Ridge polinomial | 24,96 | 32,28 | 16,5% | 0,420 | 40,2% |
+| **ResNet18-E1** | **22,72** | 29,75 | 14,9% | 0,508 | 44,8% |
 
-Acurácia ±10%: proporção de estimativas com \|ŷ − y\| ≤ 0,10 × y. No uso real, o YOLO encontrou o animal em 1.113 das 1.117 imagens, com IoU médio de 0,922 em relação à máscara anotada.
+### E3: condições do protótipo
 
-A estimativa final é a média dos modelos treinados em cada dobra: 3 na ResNet18 e 5 na EfficientNetV2-S e na ConvNeXt-Tiny.
+Teste final, 1.103 fotos com detecção do YOLO11, sem medidas do marcador.
 
-### CNN e modelos tabulares
+| Modelo | MAE (kg) | RMSE (kg) | MAPE | R² | ±10% | 8 em 10 erram até |
+|---|---:|---:|---:|---:|---:|---:|
+| Previsão constante (mediana do desenvolvimento) | 32,68 | 42,59 | 22,4% | −0,000 | 34,2% | 54,0 kg |
+| **ResNet18-YOLO** (5 modelos, usada no protótipo) | **24,19** | 32,88 | 15,5% | 0,404 | 43,7% | 37,6 kg |
+| Controle de máscara (5 ResNet18, máscara de referência no treino) | 24,43 | 33,14 | 15,8% | 0,394 | 43,2% | 37,5 kg |
+| Controle de arquitetura (5 EfficientNetV2-S, 224 px) | 23,72 | 32,34 | 15,2% | 0,423 | 46,0% | 36,3 kg |
+| ResNet18-Ref (3 modelos, treinada com máscara de referência) | 25,19 | 34,07 | 16,9% | 0,360 | 43,6% | 39,7 kg |
+| EffNetV2-384 (5 modelos) | 25,65 | 34,28 | 17,6% | 0,352 | 41,7% | 39,6 kg |
 
-Validação cruzada de 5 dobras por animal, com as mesmas divisões nos três modelos, em 5.016 imagens com marcador visível.
+Nenhum controle diferiu da ResNet18-YOLO de forma significativa. Cada configuração foi treinada uma única vez, e parte das decisões foi tomada depois de consultar o teste final; esses resultados são exploratórios. Os números de E2 (lateral × traseira) e dos cenários A, B e C estão em `resultados/estatisticas/`.
 
-| Modelo | MAE (kg) | R² | Ac. ±10% |
-|---|---:|---:|---:|
-| **ResNet18** | **22,82** | 0,501 | 44,4% |
-| Regressão Ridge | 25,10 | 0,414 | 40,2% |
-| XGBoost | 25,11 | 0,413 | 39,9% |
+### Protótipo
 
-### Limitações
-
-- Os modelos valem para animais como os da base, principalmente abaixo de 250 kg. Eles não foram validados em Nelore.
-- As estimativas são puxadas para o centro da base: animais pesados são subestimados, e a maior estimativa foi de 326 kg.
-- O sistema serve para acompanhar tendências e não substitui a balança.
-
-Os resultados iniciais do projeto, como o MAE de 20,75 kg da CNN Multi-View, foram substituídos. Eles usavam uma base menor e uma avaliação menos rigorosa.
+A aplicação web (Flask + React) roda o pipeline em um servidor; o celular só captura a foto e a envia pelo navegador. Os testes funcionais pela API e pela interface estão em [`resultados/testes_funcionais/`](resultados/testes_funcionais/), e a latência de ponta a ponta com fotos reais do teste final, em [`resultados/latencia/`](resultados/latencia/).
 
 ---
 
-## Configuração do Ambiente
+## Instalação
 
-Testado com Python 3.13.
+Testado com Python 3.13.3, PyTorch 2.6 (CUDA 12.4), Ultralytics 8.4, scikit-learn 1.8 e XGBoost 3.2, em um notebook com RTX 4050 de 6 GB. As versões exatas estão em [`requirements.txt`](requirements.txt).
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install torch torchvision ultralytics scikit-learn xgboost pandas numpy matplotlib seaborn opencv-python pillow flask kagglehub
+pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+pip install -r requirements.txt
 ```
+
+### Modelos treinados
+
+Os pesos não ficam no repositório. Eles estão na [release do GitHub](https://github.com/RenanCasemiroHessel/TCC/releases), um `.zip` por modelo, com o melhor checkpoint de cada dobra (`sv2_fold*.pth`). Descompacte na raiz do projeto:
+
+| Arquivo | Modelo |
+|---|---|
+| `modelos_r18_yolo.zip` | ResNet18-YOLO, 5 dobras, mais o `yolo11n-seg.pt` (usado pelo protótipo) |
+| `modelos_r1_ref_igual_yolo.zip` | Controle de máscara |
+| `modelos_r3_efnet_igual_yolo.zip` | Controle de arquitetura |
+| `modelos_r18_ref_sem_dup.zip` | ResNet18-Ref, 3 dobras |
+| `modelos_ef384_sem_dup.zip` | EffNetV2-384, 5 dobras |
+| `modelos_e1_sem_duplicatas_cnn.zip` | ResNet18-E1, 5 dobras |
+
+As predições por foto de cada modelo estão no repositório, em `modelos/<modelo>/predicoes_oof.csv` (desenvolvimento, fora da dobra), `predicoes_holdout.csv` (teste final) e `uso_real.csv` (condições do protótipo), e em `resultados/predicoes/e1_predicoes_por_foto.csv` (E1).
 
 ---
 
-## Demo Web
+## Como reproduzir
 
-Interface para testar o sistema com uma foto nova. O backend usa Flask, e o frontend usa Vite, React e TypeScript.
-
-Os pesos treinados não ficam neste repositório. Para rodar a demo, coloque os arquivos `sv2_fold*.pth` em `modelos/modelos_final_singleview/`.
+### 1. Dados e recortes
 
 ```bash
-cd app/frontend
-npm install
-npm run build
-cd ../..
-
-python app/app.py
+python pipeline/preparar_dataset_estendido.py    # baixa a base e lista as fotos
+python pipeline/preparar_cache_singleview.py     # recortes com a máscara de referência (224 px)
+python pipeline/preparar_cache_yolo.py           # recortes com a máscara do YOLO11, sem as fotos idênticas (MD5)
+python pipeline/filtrar_duplicatas.py            # versões do cache de referência sem as fotos idênticas
 ```
 
-Acesse `http://localhost:5000`.
+### 2. Treinos
+
+Cada script grava numa pasta nova de `modelos/` e retoma do último checkpoint se for interrompido.
+
+| Experimento | Comando |
+|---|---|
+| ResNet18-YOLO (protótipo) | `sh pipeline/rodar_noite_yolo.sh` |
+| E1 sem fotos idênticas (ResNet18-E1, Ridge, XGBoost, MLP) e controles de máscara e de arquitetura | `sh pipeline/rodar_r1_r2.sh` |
+| ResNet18-Ref e EffNetV2-384 sem fotos idênticas (E2 e E3) e cenários A, B e C | `sh pipeline/rodar_r4.sh` |
+
+Os hiperparâmetros de cada configuração estão nesses scripts e em `modelos/<modelo>/resultados.json`.
+
+### 3. Tabelas do texto
+
+Recalcula todos os números a partir das predições salvas, sem treinar:
+
+```bash
+sh pipeline/reproduzir_tabelas.sh
+```
+
+| Script | O que gera |
+|---|---|
+| `exportar_divisoes.py` | divisões por imagem e lista das 54 fotos idênticas |
+| `verificar_duplicatas.py` | MD5 e dHash entre e dentro dos lotes |
+| `estatisticas_e1.py` | Tabela XI e comparações do E1 (Wilcoxon com correção de Holm) |
+| `estatisticas_e2_e3.py` | vistas (E2), segmentação, cenários A/B/C, H2 e controles (E3) |
+| `metricas_pendentes.py` | previsão constante, RMSE, resíduos por faixa e conferência dos valores-p |
+| `avaliar_cenarios_app.py` | predições dos cenários A, B e C no teste final (inferência, ~15 min na GPU) |
+| `medir_custo.py` | tempo de uma passada de cada rede e tamanho em disco |
+
+### 4. Protótipo
+
+```bash
+cd app/frontend && npm install && npm run build && cd ../..
+python app/app.py                                  # http://localhost:5000
+```
+
+Com o servidor rodando:
+
+```bash
+python pipeline/medir_latencia.py --rotulo gpu --n 200            # latência de ponta a ponta, fotos reais
+python pipeline/testes_funcionais.py --externas <pasta>           # testes pela API
+node pipeline/teste_interface.mjs <casos.json> <pasta de saída>   # testes da interface (Chrome sem janela)
+```
 
 ---
 
@@ -122,34 +155,15 @@ Acesse `http://localhost:5000`.
 
 | Pasta | Conteúdo |
 |---|---|
-| `app/` | Servidor Flask e interface web |
-| `pipeline/` | Preparação dos dados, treino, busca, inferência e métricas |
+| `app/` | Servidor Flask e interface web do protótipo |
+| `pipeline/` | Preparação dos dados, treino, inferência, avaliação e testes |
 | `dados/` | CSVs da base e imagens do teste de extrapolação |
-| `modelos/` | Resultados, predições e logs dos treinos |
+| `modelos/` | Predições, resultados e logs de cada treino (os pesos estão na release) |
+| `resultados/` | Divisões, estatísticas, latência e testes funcionais usados no texto |
 | `arquivo/` | Scripts e resultados das fases anteriores do projeto |
 
 ---
 
-## Como Treinar
-
-```bash
-# 1. Listar as imagens da base
-python pipeline/preparar_dataset_estendido.py
-
-# 2. Gerar os recortes
-python pipeline/preparar_cache_singleview.py
-
-# 3. Treinar uma configuração
-python pipeline/treinar_cnn_singleview_v2.py --backbone resnet18 --folds 5 --avaliar-holdout --saida modelos/meu_treino
-
-# 4. Treinar os modelos tabulares
-python pipeline/treinar_tabulares_v2.py --sticker
-```
-
-Se o treino for interrompido, o mesmo comando retoma do último checkpoint.
-
----
-
-## Citação do Dataset
+## Citação da base
 
 Acme AI. *Cattle Weight Detection Model + Dataset (12k) [BMGF-LivestockWeight-CV]*. Kaggle, 2024. Licença CC BY 4.0. Disponível em: https://www.kaggle.com/datasets/sadhliroomyprime/cattle-weight-detection-model-dataset-12k
