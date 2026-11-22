@@ -78,7 +78,9 @@ pip install -r requirements.txt
 
 ### Modelos treinados
 
-Os pesos não ficam no repositório. Eles estão na [release do GitHub](https://github.com/RenanCasemiroHessel/TCC/releases), um `.zip` por modelo, com o melhor checkpoint de cada dobra (`sv2_fold*.pth`). Descompacte na raiz do projeto:
+Os pesos não ficam no repositório. Eles estão na [release v1.0 do GitHub](https://github.com/RenanCasemiroHessel/TCC/releases/tag/v1.0), com o melhor checkpoint de cada dobra (`sv2_fold*.pth`). Descompacte na raiz do projeto; cada `.zip` recria as pastas de `modelos/` ou `arquivo/`. O `SHA256SUMS.txt` confere a integridade dos downloads (`sha256sum -c SHA256SUMS.txt`).
+
+**Modelos usados no texto**, um `.zip` por modelo:
 
 | Arquivo | Modelo |
 |---|---|
@@ -88,6 +90,15 @@ Os pesos não ficam no repositório. Eles estão na [release do GitHub](https://
 | `modelos_r18_ref_sem_dup.zip` | ResNet18-Ref, 3 dobras |
 | `modelos_ef384_sem_dup.zip` | EffNetV2-384, 5 dobras |
 | `modelos_e1_sem_duplicatas_cnn.zip` | ResNet18-E1, 5 dobras |
+
+**Todos os outros modelos treinados no projeto**, agrupados por fase (cada pacote leva também as predições e o `resultados.json` de cada modelo):
+
+| Arquivo | Conteúdo |
+|---|---|
+| `modelos_finais_antigos.zip` | Primeira rodada, ainda com as fotos idênticas: EfficientNetV2-S de 384 px (`modelos_final_singleview`) e ResNet18 do E1 (`modelos_singleview_v2_sticker`); e versões anteriores (`modelos_final_v2`, `modelos_final_4fold`, MLP e modelos tabulares) |
+| `busca_singleview_1.zip`, `busca_singleview_2.zip` | Busca de configurações em 3 dobras (backbones, resolução, aumentos, repetição dos pesados); inclui a ResNet18-Ref da primeira rodada (`r1_resnet18`) |
+| `busca_longa_1.zip` a `busca_longa_4.zip` | Busca longa: variações de cabeça, dropout, taxas, perda, paciência, resolução 448 px, ResNet50, ConvNeXt e EfficientNetV2-M |
+| `fases_anteriores_tcc1_kfold.zip` | Modelos do TCC 1 (incluindo o multi-view) e do k-fold antigo, de antes da divisão por animal |
 
 As predições por foto de cada modelo estão no repositório, em `modelos/<modelo>/predicoes_oof.csv` (desenvolvimento, fora da dobra), `predicoes_holdout.csv` (teste final) e `uso_real.csv` (condições do protótipo), e em `resultados/predicoes/e1_predicoes_por_foto.csv` (E1).
 
