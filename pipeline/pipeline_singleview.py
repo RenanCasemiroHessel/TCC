@@ -147,15 +147,21 @@ class SingleViewNet(nn.Module):
     treinados, então eles continuam carregando.
     """
 
-    def __init__(self, n_escalares, backbone="resnet18", cabeca=256, dropout=0.4, pretrained=True):
+    def __init__(self, n_escalares, backbone="resnet18", cabeca=256, dropout=0.4, pretrained=True,
+                 usa_imagem=True):
         super().__init__()
-        self.backbone, dim = construir_backbone(backbone, pretrained)
+        # usa_imagem=False: a mesma cabeça só com as medidas (ablação, sem a rede convolucional)
+        self.backbone, dim = construir_backbone(backbone, pretrained) if usa_imagem else (None, 0)
+        if dim + n_escalares == 0:
+            raise ValueError("o modelo precisa da imagem, das medidas ou dos dois")
         self.head = nn.Sequential(
             nn.Linear(dim + n_escalares, cabeca), nn.ReLU(), nn.Dropout(dropout),
             nn.Linear(cabeca, 1),
         )
 
     def forward(self, x, escalares):
+        if self.backbone is None:
+            return self.head(escalares)
         feat = self.backbone(x).flatten(1)
         return self.head(torch.cat([feat, escalares], dim=1))
 

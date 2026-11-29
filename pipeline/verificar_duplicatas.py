@@ -18,7 +18,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
-from PIL import Image
+from PIL import Image, ImageOps
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from caminhos import BASE_BMGF, DADOS, RESULTADOS  # noqa: E402
@@ -36,7 +36,7 @@ def peso_de(nome, lote):
 def hashes(caminho):
     with open(caminho, "rb") as f:
         md5 = hashlib.md5(f.read()).hexdigest()
-    a = np.array(Image.open(caminho).convert("L").resize((9, 8), Image.BILINEAR), dtype=np.int16)
+    a = np.array(ImageOps.exif_transpose(Image.open(caminho)).convert("L").resize((9, 8), Image.BILINEAR), dtype=np.int16)
     return caminho, md5, np.packbits((a[:, 1:] > a[:, :-1]).ravel()).tobytes().hex()
 
 

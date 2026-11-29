@@ -38,7 +38,8 @@ class EnsembleSingleView:
             ck = torch.load(p, map_location=self.device, weights_only=False)
             # checkpoints antigos não guardavam a arquitetura: eram todos resnet18 / 256 / 0.4 / 224px
             model = SingleViewNet(len(ck["escalares"]), ck.get("backbone", "resnet18"), ck.get("cabeca", 256),
-                                  ck.get("dropout", 0.4), pretrained=False).to(self.device)
+                                  ck.get("dropout", 0.4), pretrained=False,
+                                  usa_imagem=ck.get("usa_imagem", True)).to(self.device)
             model.load_state_dict(ck["model_state_dict"])
             model.eval()
             self.membros.append((model, ck))
@@ -48,10 +49,15 @@ class EnsembleSingleView:
         self.tf = transform_avaliacao(ck0.get("img_size", 224))
 
     @torch.no_grad()
-    def prever(self, img_rgb, cattle_mask, sexo_m, sticker_mask=None):
-        """img_rgb: HxWx3 uint8 | cattle_mask: HxW bool | sexo_m: 0.0 (F) ou 1.0 (M)."""
-        tem_sticker = sticker_mask is not None and sticker_mask.sum() >= 50
-        if sticker_mask is not None:
+    def prever(self, img_rgb, cattle_mask, sexo_m, sticker_mask=None, medir_marcador=True, ja_apagado=False):
+        """img_rgb: HxWx3 uint8 | cattle_mask: HxW bool | sexo_m: 0.0 (F) ou 1.0 (M).
+
+        medir_marcador=False apaga o marcador da foto, mas não usa as medidas dele (cenário B'):
+        o modelo recebe a mesma imagem do cenário A e as medidas de quem não tem marcador.
+        ja_apagado=True: img_rgb e cattle_mask já saíram de remover_sticker() (evita repetir o inpaint).
+        """
+        tem_sticker = medir_marcador and sticker_mask is not None and sticker_mask.sum() >= 50
+        if sticker_mask is not None and not ja_apagado:
             img_rgb, cattle_mask = remover_sticker(img_rgb, cattle_mask, sticker_mask)
         brutos = escalares_mascara(cattle_mask)
         brutos["sexo_M"] = float(sexo_m)

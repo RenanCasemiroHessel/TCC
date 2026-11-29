@@ -24,7 +24,7 @@ Os erros passam de 37 kg abaixo de 100 kg e acima de 250 kg. Os resultados valem
 
 - **Fonte:** [BMGF-LivestockWeight-CV](https://www.kaggle.com/datasets/sadhliroomyprime/cattle-weight-detection-model-dataset-12k), baixada com `kagglehub`, lotes B2, B3 e B4.
 - **Base usada:** 7.465 fotos de 5.023 animais, de 36 a 420 kg. Todos os animais têm foto lateral; 2.442 têm também a traseira. As 6 fotos acima de 430 kg ficam fora de todos os treinos e servem só para testar a extrapolação.
-- **Fotos idênticas:** 27 grupos de arquivos com o mesmo MD5 (54 fotos, 26 grupos com pesos diferentes) foram retirados de todos os treinos. A lista está em [`resultados/divisoes/fotos_identicas_removidas.csv`](resultados/divisoes/fotos_identicas_removidas.csv); a verificação por MD5 e dHash, em `pipeline/verificar_duplicatas.py`.
+- **Fotos idênticas:** 27 grupos de arquivos com o mesmo MD5 (54 fotos, 26 grupos com pesos diferentes) foram retirados de todos os treinos. A lista está em [`resultados/divisoes/fotos_identicas_removidas.csv`](resultados/divisoes/fotos_identicas_removidas.csv); a verificação por MD5 e dHash (com a rotação EXIF aplicada), em `pipeline/verificar_duplicatas.py`.
 - **Divisões:** 15% dos animais (semente 123) formam o teste final; o restante é dividido em dobras agrupadas por animal. O conjunto e a dobra de cada foto em cada modelo estão em [`resultados/divisoes/divisoes_por_imagem.csv`](resultados/divisoes/divisoes_por_imagem.csv).
 
 ---
@@ -43,21 +43,26 @@ Validação cruzada de 5 dobras agrupadas por animal, mesmas divisões em todos 
 | XGBoost | 24,96 | 32,39 | 16,5% | 0,417 | 40,3% |
 | Ridge polinomial | 24,96 | 32,28 | 16,5% | 0,420 | 40,2% |
 | **ResNet18-E1** | **22,72** | 29,75 | 14,9% | 0,508 | 44,8% |
+| Ablação: ResNet18-E1 sem as medidas | 24,53 | 32,15 | 16,1% | 0,425 | 41,2% |
+| Ablação: mesma cabeça só com as medidas | 26,75 | 34,01 | 18,4% | 0,357 | 37,4% |
 
 ### E3: condições do protótipo
 
 Teste final, 1.103 fotos com detecção do YOLO11, sem medidas do marcador.
 
-| Modelo | MAE (kg) | RMSE (kg) | MAPE | R² | ±10% | 8 em 10 erram até |
-|---|---:|---:|---:|---:|---:|---:|
-| Previsão constante (mediana do desenvolvimento) | 32,68 | 42,59 | 22,4% | −0,000 | 34,2% | 54,0 kg |
-| **ResNet18-YOLO** (5 modelos, usada no protótipo) | **24,19** | 32,88 | 15,5% | 0,404 | 43,7% | 37,6 kg |
-| Controle de máscara (5 ResNet18, máscara de referência no treino) | 24,43 | 33,14 | 15,8% | 0,394 | 43,2% | 37,5 kg |
-| Controle de arquitetura (5 EfficientNetV2-S, 224 px) | 23,72 | 32,34 | 15,2% | 0,423 | 46,0% | 36,3 kg |
-| ResNet18-Ref (3 modelos, treinada com máscara de referência) | 25,19 | 34,07 | 16,9% | 0,360 | 43,6% | 39,7 kg |
-| EffNetV2-384 (5 modelos) | 25,65 | 34,28 | 17,6% | 0,352 | 41,7% | 39,6 kg |
+| Modelo | MAE (kg) | RMSE (kg) | MAPE | R² | ±10% | 8 em 10 erram até | MAE, 5 sementes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Previsão constante (mediana do desenvolvimento) | 32,68 | 42,59 | 22,4% | −0,000 | 34,2% | 54,0 kg | – |
+| Ridge (medidas da máscara do YOLO11) | 29,59 | 39,83 | 19,6% | 0,125 | 37,6% | 45,7 kg | – |
+| XGBoost (medidas da máscara do YOLO11) | 29,89 | 39,83 | 19,9% | 0,125 | 35,5% | 46,8 kg | – |
+| **ResNet18-YOLO** (5 modelos, usada no protótipo) | **24,19** | 32,88 | 15,5% | 0,404 | 43,7% | 37,6 kg | 24,27 ± 0,12 |
+| Controle de máscara (5 ResNet18, máscara de referência no treino) | 24,43 | 33,14 | 15,8% | 0,394 | 43,2% | 37,5 kg | 24,46 ± 0,07 |
+| Controle de arquitetura (5 EfficientNetV2-S, 224 px) | 23,72 | 32,34 | 15,2% | 0,423 | 46,0% | 36,3 kg | 23,80 ± 0,08 |
+| ResNet18-Ref (3 modelos, treinada com máscara de referência) | 25,19 | 34,07 | 16,9% | 0,360 | 43,6% | 39,7 kg | – |
+| ResNet18-Ref (5 modelos) | 25,71 | 34,32 | 17,5% | 0,350 | 41,4% | 39,5 kg | 25,66 ± 0,08 |
+| EffNetV2-384 (5 modelos) | 25,65 | 34,28 | 17,6% | 0,352 | 41,7% | 39,6 kg | – |
 
-Nenhum controle diferiu da ResNet18-YOLO de forma significativa. Cada configuração foi treinada uma única vez, e parte das decisões foi tomada depois de consultar o teste final; esses resultados são exploratórios. Os números de E2 (lateral × traseira) e dos cenários A, B e C estão em `resultados/estatisticas/`.
+Nenhum controle diferiu da ResNet18-YOLO de forma significativa. O controle de arquitetura errou menos nas cinco sementes (0,48 ± 0,15 kg), mas o IC por animais da semente 42 inclui o zero. As colunas da esquerda são da semente de treino 42; a última, média ± desvio padrão entre as cinco sementes (42 e 1 a 4), com as mesmas dobras e o mesmo teste final. Parte das decisões foi tomada depois de consultar o teste final; esses resultados são exploratórios. Os números de E2 (lateral × traseira) e dos cenários A, B', B e C estão em `resultados/estatisticas/`.
 
 ### Protótipo
 
@@ -90,6 +95,11 @@ Os pesos não ficam no repositório. Eles estão na [release v1.0 do GitHub](htt
 | `modelos_r18_ref_sem_dup.zip` | ResNet18-Ref, 3 dobras |
 | `modelos_ef384_sem_dup.zip` | EffNetV2-384, 5 dobras |
 | `modelos_e1_sem_duplicatas_cnn.zip` | ResNet18-E1, 5 dobras |
+| `modelos_e1_ablacao.zip` | Ablação do E1: CNN sem as medidas (`modelos_e1_ablacao_sem-medidas`) e cabeça só com as medidas (`modelos_e1_ablacao_sem-imagem`) |
+| `modelos_r18_ref_5dobras.zip` | ResNet18-Ref com 5 dobras, sementes 42 e 1 a 4 (`modelos/sementes/r18_ref_5dobras_s*`) |
+| `modelos_sementes_r18_yolo.zip` | ResNet18-YOLO, sementes 1 a 4 (`modelos/sementes/r18_yolo_s*`; a semente 42 é a de `modelos_r18_yolo.zip`) |
+| `modelos_sementes_ctrl_mascara.zip` | Controle de máscara, sementes 1 a 4 |
+| `modelos_sementes_ctrl_arq_1.zip`, `modelos_sementes_ctrl_arq_2.zip` | Controle de arquitetura, sementes 1 e 2, e 3 e 4 |
 
 **Todos os outros modelos treinados no projeto**, agrupados por fase (cada pacote leva também as predições e o `resultados.json` de cada modelo):
 
@@ -100,7 +110,7 @@ Os pesos não ficam no repositório. Eles estão na [release v1.0 do GitHub](htt
 | `busca_longa_1.zip` a `busca_longa_4.zip` | Busca longa: variações de cabeça, dropout, taxas, perda, paciência, resolução 448 px, ResNet50, ConvNeXt e EfficientNetV2-M |
 | `fases_anteriores_tcc1_kfold.zip` | Modelos do TCC 1 (incluindo o multi-view) e do k-fold antigo, de antes da divisão por animal |
 
-As predições por foto de cada modelo estão no repositório, em `modelos/<modelo>/predicoes_oof.csv` (desenvolvimento, fora da dobra), `predicoes_holdout.csv` (teste final) e `uso_real.csv` (condições do protótipo), e em `resultados/predicoes/e1_predicoes_por_foto.csv` (E1).
+As predições por foto de cada modelo estão no repositório, em `modelos/<modelo>/predicoes_oof.csv` (desenvolvimento, fora da dobra), `predicoes_holdout.csv` (teste final) e `uso_real.csv` (condições do protótipo), e em `resultados/predicoes/e1_predicoes_por_foto.csv` (E1). As das sementes 1 a 4 e da ResNet18-Ref de 5 dobras estão em `modelos/sementes/<modelo>_s<semente>/`, e as da ablação em `modelos/modelos_e1_ablacao_sem-medidas/` e `modelos/modelos_e1_ablacao_sem-imagem/`.
 
 ---
 
@@ -125,25 +135,41 @@ Cada script grava numa pasta nova de `modelos/` e retoma do último checkpoint s
 | E1 sem fotos idênticas (ResNet18-E1, Ridge, XGBoost, MLP) e controles de máscara e de arquitetura | `sh pipeline/rodar_r1_r2.sh` |
 | ResNet18-Ref e EffNetV2-384 sem fotos idênticas (E2 e E3) e cenários A, B e C | `sh pipeline/rodar_r4.sh` |
 
-Os hiperparâmetros de cada configuração estão nesses scripts e em `modelos/<modelo>/resultados.json`.
+| Pedidos da revisão final: ablação do E1, sementes 1 a 4 da ResNet18-YOLO e dos controles, ResNet18-Ref com 5 dobras, cenário B' e YOLO11 no desenvolvimento | `sh pipeline/rodar_parecer.sh` |
+
+Os scripts usam o interpretador da variável `PY` (padrão: `python`), por exemplo `PY=.venv/bin/python sh pipeline/rodar_r4.sh`; no Windows, rode-os pelo Git Bash ou WSL, ou copie os comandos.
+
+Os hiperparâmetros de cada configuração estão nesses scripts e em `modelos/<modelo>/resultados.json`. A semente de treino (`--seed-treino`, padrão 42) muda a inicialização, a ordem dos lotes e os aumentos; as dobras, a validação interna e o teste final usam sementes fixas e não mudam com ela. Na GPU, com precisão mista, sem modo determinístico e com `num_workers=4`, dois treinos com a mesma semente podem não dar resultados idênticos; por isso a variação entre sementes é medida com cinco treinos, e não com um.
 
 ### 3. Tabelas do texto
 
-Recalcula todos os números a partir das predições salvas, sem treinar:
+Recalcula as tabelas só a partir das predições que estão no repositório, sem a base e sem os pesos (cerca de um minuto):
 
 ```bash
 sh pipeline/reproduzir_tabelas.sh
 ```
 
-| Script | O que gera |
-|---|---|
-| `exportar_divisoes.py` | divisões por imagem e lista das 54 fotos idênticas |
-| `verificar_duplicatas.py` | MD5 e dHash entre e dentro dos lotes |
-| `estatisticas_e1.py` | Tabela XI e comparações do E1 (Wilcoxon com correção de Holm) |
-| `estatisticas_e2_e3.py` | vistas (E2), segmentação, cenários A/B/C, H2 e controles (E3) |
-| `metricas_pendentes.py` | previsão constante, RMSE, resíduos por faixa e conferência dos valores-p |
-| `avaliar_cenarios_app.py` | predições dos cenários A, B e C no teste final (inferência, ~15 min na GPU) |
-| `medir_custo.py` | tempo de uma passada de cada rede e tamanho em disco |
+Para refazer também as predições e listas que essas tabelas leem (precisa da base, dos caches e dos pesos da release; cerca de 2 h na GPU):
+
+```bash
+sh pipeline/reproduzir_com_base.sh
+```
+
+| Script | O que gera | Precisa da base? |
+|---|---|---|
+| `estatisticas_e1.py` | tabela do E1, comparações (Wilcoxon com Holm) e ablação | não |
+| `estatisticas_e2_e3.py` | vistas (E2), segmentação, cenários A/B'/B/C, H2, controles, sementes e Ref de 5 dobras (E3) | não |
+| `metricas_pendentes.py` | previsão constante, RMSE, resíduos por faixa e conferência dos valores-p | não |
+| `figuras_texto.py` | figuras dos cenários e da dispersão da ResNet18-YOLO | não |
+| `exportar_divisoes.py` | divisões por imagem e lista das 54 fotos idênticas | sim |
+| `verificar_duplicatas.py` | MD5 e dHash entre e dentro dos lotes | sim |
+| `tabulares_cenario_c.py` | Ridge e XGBoost com as medidas da máscara do YOLO11 | sim (cache) |
+| `avaliar_cenarios_app.py` | predições dos cenários A, B', B e C no teste final (~1 h, limitado pela CPU) | sim, e pesos |
+| `yolo_vaca_desenvolvimento.py` | rejeição do YOLO11 só com cow e com 5 classes no desenvolvimento | sim |
+| `avaliar_uso_real.py` | predições de um modelo no caminho do aplicativo (cenário C) | sim, e pesos |
+| `medir_custo.py` | tempo de uma passada de cada rede e tamanho em disco | pesos |
+
+Regra única de avaliação: IC 95% por bootstrap dos animais, com 2.000 reamostragens; média das duas vistas aritmética, em kg; teste do teste final pela lista `conjunto == "teste_final"` de `resultados/divisoes/divisoes_por_imagem.csv`. O IC impresso pelo script de treino e gravado em `modelos/<modelo>/resultados.json` (função `resumo_oof`) reamostra fotos, e não animais, e serve só para acompanhar o treino: os IC do texto são os de `resultados/estatisticas/`.
 
 ### 4. Protótipo
 
@@ -171,9 +197,13 @@ node pipeline/teste_interface.mjs <casos.json> <pasta de saída>   # testes da i
 | `dados/` | CSVs da base e imagens do teste de extrapolação |
 | `modelos/` | Predições, resultados e logs de cada treino (os pesos estão na release) |
 | `resultados/` | Divisões, estatísticas, latência e testes funcionais usados no texto |
-| `arquivo/` | Scripts e resultados das fases anteriores do projeto |
+| `arquivo/` | Scripts e resultados das fases anteriores do projeto, e scripts que não são mais usados |
 
 ---
+
+## Licença
+
+O código está sob a licença MIT ([`LICENSE`](LICENSE)). A base de imagens não está no repositório e é distribuída pelos autores sob a licença CC BY 4.0. Para citar este trabalho, use [`CITATION.cff`](CITATION.cff).
 
 ## Citação da base
 

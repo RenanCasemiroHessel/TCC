@@ -7,7 +7,7 @@
 # Cada etapa grava numa pasta nova; nada dos modelos atuais é sobrescrito.
 set -e
 cd "$(dirname "$0")/.."
-PY=.venv/bin/python
+PY=${PY:-python}  # troque por variável de ambiente, ex.: PY=.venv/bin/python sh ...
 REF=dados/cache_singleview_256
 C448=dados/cache_singleview_448
 

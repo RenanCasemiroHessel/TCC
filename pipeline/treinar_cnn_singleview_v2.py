@@ -35,6 +35,7 @@ import argparse
 import json
 import math
 import os
+import random
 import sys
 import time
 import warnings
@@ -102,7 +103,17 @@ def parse_args():
     ap.add_argument("--holdout", type=float, default=0.15, help="fração de animais do teste final")
     ap.add_argument("--avaliar-holdout", action="store_true",
                     help="no fim, mede o ensemble dos folds no teste final")
+    ap.add_argument("--seed-treino", type=int, default=SEED,
+                    help="semente da inicialização da cabeça, da ordem dos lotes e dos aumentos; as dobras, a "
+                         "validação interna e o teste final usam sementes fixas (SEED e SEED_HOLDOUT) e não mudam. "
+                         "Com o padrão, o treino é o mesmo de antes desta opção")
+    ap.add_argument("--sem-medidas", action="store_true",
+                    help="ablação: a CNN recebe só a imagem, sem nenhuma medida da máscara nem o sexo")
+    ap.add_argument("--sem-imagem", action="store_true",
+                    help="ablação: a mesma cabeça recebe só as medidas, sem a rede convolucional")
     args = ap.parse_args()
+    if args.sem_medidas and args.sem_imagem:
+        ap.error("--sem-medidas e --sem-imagem juntos deixam o modelo sem entrada")
     if args.cache_csv is None:
         tam = 256 if args.img_size <= 224 else 448
         args.cache_csv = os.path.join(DADOS, f"cache_singleview_{tam}", "dataset_singleview_cache.csv")
@@ -194,11 +205,13 @@ def treinar_fold(fold, treino_df, teste_df, escalares_cols, args, tamanho_cache)
     val_ld = criar_loader(ds(val_df, transform_avaliacao(args.img_size)), False, args.batch)
     teste_ld = criar_loader(ds(teste_df, transform_avaliacao(args.img_size)), False, args.batch)
 
-    model = SingleViewNet(len(escalares_cols), args.backbone, args.cabeca, args.dropout).to(DEVICE)
-    opt = torch.optim.AdamW([
-        {"params": model.backbone.parameters(), "lr": args.lr_backbone, "base_lr": args.lr_backbone},
-        {"params": model.head.parameters(), "lr": args.lr_cabeca, "base_lr": args.lr_cabeca},
-    ], weight_decay=args.wd)
+    model = SingleViewNet(len(escalares_cols), args.backbone, args.cabeca, args.dropout,
+                          usa_imagem=not args.sem_imagem).to(DEVICE)
+    grupos = [{"params": model.head.parameters(), "lr": args.lr_cabeca, "base_lr": args.lr_cabeca}]
+    if model.backbone is not None:
+        grupos.insert(0, {"params": model.backbone.parameters(), "lr": args.lr_backbone,
+                          "base_lr": args.lr_backbone})
+    opt = torch.optim.AdamW(grupos, weight_decay=args.wd)
     ema = (AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(args.ema), use_buffers=True)
            if args.ema > 0 else None)
     scaler = torch.amp.GradScaler("cuda", enabled=USE_AMP)
@@ -208,6 +221,7 @@ def treinar_fold(fold, treino_df, teste_df, escalares_cols, args, tamanho_cache)
         "escalares": escalares_cols, "esc_mean": esc_mean, "esc_std": esc_std, "mu": mu, "sd": sd,
         "sticker_preenchimento": preenchimento, "backbone": args.backbone, "cabeca": args.cabeca,
         "dropout": args.dropout, "img_size": args.img_size, "tamanho_cache": tamanho_cache, "margem": MARGEM,
+        "usa_imagem": not args.sem_imagem, "seed_treino": args.seed_treino,
     }
     estado = {"epoca": 0, "historico": {"train_loss": [], "val_mae": []},
               "melhor_val_mae": float("inf"), "melhor_epoca": 0, "sem_melhora": 0, "parou_cedo": False}
@@ -230,15 +244,16 @@ def treinar_fold(fold, treino_df, teste_df, escalares_cols, args, tamanho_cache)
         if concluido:
             break
         t0 = time.time()
-        congelado = epoca < FINETUNE_EPOCH
-        for p in model.backbone.parameters():
-            p.requires_grad = not congelado
+        congelado = epoca < FINETUNE_EPOCH and model.backbone is not None
+        if model.backbone is not None:
+            for p in model.backbone.parameters():
+                p.requires_grad = not congelado
         for g in opt.param_groups:
             g["lr"] = lr_cosine(g["base_lr"], epoca, args.epocas)
 
         model.train()
         if congelado:
-            model.backbone.eval()  # não deixa o BatchNorm se mexer com o backbone congelado
+            model.backbone.eval() 
         soma, n = 0.0, 0
         for imgs, esc, alvo, _peso in treino_ld:
             imgs, esc = imgs.to(DEVICE, non_blocking=True), esc.to(DEVICE, non_blocking=True)
@@ -283,7 +298,7 @@ def treinar_fold(fold, treino_df, teste_df, escalares_cols, args, tamanho_cache)
                     "estado": estado}, latest_path)
 
         print(f"    Época {epoca:02d}/{args.epocas} | loss {soma / n:.4f} | val MAE {val_mae:6.2f}kg | "
-              f"lr {opt.param_groups[1]['lr']:.1e} | {time.time() - t0:.0f}s{marca}")
+              f"lr {opt.param_groups[-1]['lr']:.1e} | {time.time() - t0:.0f}s{marca}")
         if estado["parou_cedo"]:
             print(f"    early stopping: {args.paciencia} épocas sem melhorar")
             break
@@ -303,7 +318,7 @@ def prever_holdout(args, hold_df):
     for fold in range(1, args.folds + 1):
         ck = torch.load(os.path.join(args.saida, f"sv2_fold{fold}.pth"), map_location=DEVICE, weights_only=False)
         model = SingleViewNet(len(ck["escalares"]), ck["backbone"], ck["cabeca"], ck["dropout"],
-                              pretrained=False).to(DEVICE)
+                              pretrained=False, usa_imagem=ck.get("usa_imagem", True)).to(DEVICE)
         model.load_state_dict(ck["model_state_dict"])
         df = hold_df
         if ck["sticker_preenchimento"] is not None:
@@ -317,8 +332,10 @@ def prever_holdout(args, hold_df):
 
 def main():
     args = parse_args()
-    torch.manual_seed(SEED)
-    np.random.seed(SEED)
+    # a semente de treino só mexe no que é aleatório dentro do treino; dobras e teste final ficam fixos
+    torch.manual_seed(args.seed_treino)
+    np.random.seed(args.seed_treino)
+    random.seed(args.seed_treino)
     os.makedirs(args.saida, exist_ok=True)
 
     if not os.path.exists(args.cache_csv):
@@ -340,6 +357,8 @@ def main():
         escalares_cols.append(ESCALAR_STICKER)
     elif args.modo_sticker == "todos":
         escalares_cols += [ESCALAR_STICKER, TEM_STICKER]
+    if args.sem_medidas:
+        escalares_cols = []  # mantém o filtro de fotos do modo-sticker, mas não usa nenhuma medida
     df = df.reset_index(drop=True)
     hold_df = df[df["key"].isin(chaves_hold)].reset_index(drop=True)
     dev_df = df[~df["key"].isin(chaves_hold)].reset_index(drop=True)

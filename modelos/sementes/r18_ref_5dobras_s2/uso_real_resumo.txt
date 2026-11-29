@@ -1,0 +1,52 @@
+
+Detecção: 1103 de 1107 fotos
+
+Todas as fotos
+  Modelo novo                        n= 1103 | MAE  25.69 kg | MAPE  17.6% | R²  0.356 | ±10%  42.5% | ±20%  70.2% | 80% até  39.6 kg
+  ResNet18-Ref, 3 modelos            n= 1103 | MAE  25.19 kg | MAPE  16.9% | R²  0.360 | ±10%  43.6% | ±20%  70.9% | 80% até  39.7 kg
+  EffNetV2-384, 5 modelos            n= 1103 | MAE  25.65 kg | MAPE  17.6% | R²  0.352 | ±10%  41.7% | ±20%  70.2% | 80% até  39.6 kg
+
+Abaixo de 250 kg
+  Modelo novo                        n= 1063 | MAE  23.46 kg | MAPE  17.2% | R²  0.345 | ±10%  43.9% | ±20%  72.2% | 80% até  37.2 kg
+  ResNet18-Ref, 3 modelos            n= 1063 | MAE  22.75 kg | MAPE  16.3% | R²  0.377 | ±10%  45.2% | ±20%  73.0% | 80% até  36.6 kg
+  EffNetV2-384, 5 modelos            n= 1063 | MAE  23.22 kg | MAPE  17.0% | R²  0.359 | ±10%  43.3% | ±20%  72.5% | 80% até  36.5 kg
+
+Abaixo de 250 kg, sem B3
+  Modelo novo                        n=  700 | MAE  21.94 kg | MAPE  14.9% | R²  0.346 | ±10%  47.1% | ±20%  75.9% | 80% até  35.6 kg
+  ResNet18-Ref, 3 modelos            n=  700 | MAE  21.75 kg | MAPE  14.6% | R²  0.357 | ±10%  47.0% | ±20%  75.9% | 80% até  35.9 kg
+  EffNetV2-384, 5 modelos            n=  700 | MAE  21.77 kg | MAPE  14.9% | R²  0.352 | ±10%  47.4% | ±20%  76.1% | 80% até  34.6 kg
+
+Diferença de erro, nas mesmas fotos (negativo = o modelo novo erra menos)
+  novo − ResNet18-Ref:     +0.50 kg (IC 95%: +0.04 a +0.95)
+  novo − EffNetV2-384:     +0.04 kg (IC 95%: -0.60 a +0.69)
+
+Duas fotos do mesmo animal (lateral + traseira, média aritmética em kg)
+  Modelo novo, 358 animais
+    só lateral                       n=  358 | MAE  24.17 kg | MAPE  16.1% | R²  0.317 | ±10%  45.0% | ±20%  73.5% | 80% até  38.3 kg
+    só traseira                      n=  358 | MAE  22.60 kg | MAPE  14.5% | R²  0.389 | ±10%  46.9% | ±20%  75.1% | 80% até  35.8 kg
+    média das duas                   n=  358 | MAE  22.13 kg | MAPE  14.5% | R²  0.415 | ±10%  47.8% | ±20%  76.0% | 80% até  35.1 kg
+    média − lateral:  -2.04 kg (IC 95%: -2.93 a -1.15)
+    média − traseira: -0.47 kg (IC 95%: -1.39 a +0.43)
+    lateral − traseira: +1.57 kg (IC 95%: -0.11 a +3.21)
+  ResNet18-Ref, 3 modelos, 358 animais
+    só lateral                       n=  358 | MAE  23.93 kg | MAPE  15.3% | R²  0.323 | ±10%  44.4% | ±20%  73.7% | 80% até  39.8 kg
+    só traseira                      n=  358 | MAE  22.71 kg | MAPE  14.7% | R²  0.374 | ±10%  47.2% | ±20%  74.6% | 80% até  36.7 kg
+    média das duas                   n=  358 | MAE  22.31 kg | MAPE  14.4% | R²  0.403 | ±10%  47.2% | ±20%  75.7% | 80% até  36.1 kg
+    média − lateral:  -1.62 kg (IC 95%: -2.48 a -0.78)
+    média − traseira: -0.40 kg (IC 95%: -1.26 a +0.46)
+    lateral − traseira: +1.22 kg (IC 95%: -0.44 a +2.83)
+  EffNetV2-384, 5 modelos, 358 animais
+    só lateral                       n=  358 | MAE  24.99 kg | MAPE  17.0% | R²  0.276 | ±10%  43.6% | ±20%  71.5% | 80% até  41.4 kg
+    só traseira                      n=  358 | MAE  21.79 kg | MAPE  13.7% | R²  0.412 | ±10%  48.6% | ±20%  76.5% | 80% até  32.9 kg
+    média das duas                   n=  358 | MAE  21.82 kg | MAPE  14.4% | R²  0.416 | ±10%  50.0% | ±20%  74.0% | 80% até  35.9 kg
+    média − lateral:  -3.17 kg (IC 95%: -4.11 a -2.27)
+    média − traseira: +0.03 kg (IC 95%: -0.98 a +1.06)
+    lateral − traseira: +3.20 kg (IC 95%: +1.43 a +4.98)
+
+Fotos fora do treino, de 453 a 621 kg
+  204.0_r_481_2.6_M.jpg        real   481 kg | estimado   178 kg
+  204.0_s_481_2.6_M.jpg        real   481 kg | estimado   189 kg
+  310_s_453_F.jpg              real   453 kg | estimado   227 kg
+  358_s_465_F.jpg              real   465 kg | estimado   210 kg
+  364_s_481_M.jpg              real   481 kg | estimado   181 kg
+  400_s_621_F.jpg              real   621 kg | estimado   209 kg

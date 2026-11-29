@@ -1,9 +1,12 @@
 """
 Mede um modelo como o app funciona, no teste final, e a média de duas fotos.
 
-Só inferência. Usa as mesmas 1.117 fotos da avaliação dos modelos atuais: foto original,
-máscara do segmentar() do app e nenhuma informação do marcador. Compara com a ResNet18 e
-a EfficientNetV2-S atuais quando teste_final_caminho_real.csv estiver disponível.
+Só inferência. Usa as 1.107 fotos do teste final (conjunto "teste_final" de
+resultados/divisoes/divisoes_por_imagem.csv, a mesma lista de todos os scripts): foto original,
+máscara do segmentar() do app e nenhuma informação do marcador. Compara com a ResNet18-Ref e a
+EffNetV2-384 no cenário C (resultados/caminho_app/teste_final_caminho_real_sem_dup.csv).
+A média das duas vistas é aritmética, em kg, como em estatisticas_e2_e3.py; IC por bootstrap de
+animais com 2.000 reamostragens.
 
 Uso:
   python pipeline/avaliar_uso_real.py --modelos modelos/modelos_r18_yolo
@@ -26,9 +29,11 @@ from preparar_cache_singleview import listar_imagens
 
 sys.path.insert(0, os.path.join(RAIZ, "app"))
 import app as aplicativo  # noqa: E402
-from preparar_cache_yolo import md5  # noqa: E402
 
-REFERENCIA = os.path.join(RAIZ, "texto", "material_pendentes", "dados", "teste_final_caminho_real.csv")
+from caminhos import RESULTADOS  # noqa: E402
+
+DIVISOES = os.path.join(RESULTADOS, "divisoes", "divisoes_por_imagem.csv")
+REFERENCIA = os.path.join(RESULTADOS, "caminho_app", "teste_final_caminho_real_sem_dup.csv")
 BOOT = 2000
 
 
@@ -58,22 +63,21 @@ def diferenca(chaves, erro_a, erro_b):
 
 def fundir(df, coluna):
     """Animais com lateral e traseira: uma linha por animal, com as 3 configurações."""
-    d = df.dropna(subset=[coluna]).assign(l=lambda x: np.log(x[coluna]))
-    p = d.pivot_table(index="key", columns="vista", values="l", aggfunc="first").dropna()
+    d = df.dropna(subset=[coluna])
+    p = d.pivot_table(index="key", columns="vista", values=coluna, aggfunc="first").dropna()
     real = d.groupby("key")["peso_real"].first().loc[p.index]
-    return p.index.to_numpy(), real.to_numpy(), np.exp(p["side"]).to_numpy(), np.exp(p["rear"]).to_numpy(), \
-        np.exp((p["side"] + p["rear"]) / 2).to_numpy()
+    return p.index.to_numpy(), real.to_numpy(), p["side"].to_numpy(), p["rear"].to_numpy(), \
+        ((p["side"] + p["rear"]) / 2).to_numpy()
 
 
 def relatorio(df, tem_ref, escrever):
     det = df.dropna(subset=["novo_yolo"])
     colunas = [("Modelo novo", "novo_yolo")]
     if tem_ref:
-        colunas += [("ResNet18 atual, 3 modelos", "r18_yolo"), ("EfficientNetV2-S atual, 5 modelos", "ef_yolo")]
+        colunas += [("ResNet18-Ref, 3 modelos", "r18_yolo"), ("EffNetV2-384, 5 modelos", "ef_yolo")]
         det = det.dropna(subset=["r18_yolo", "ef_yolo"])
     recortes = [("Todas as fotos", det), ("Abaixo de 250 kg", det[det.peso_real < 250]),
-                ("Abaixo de 250 kg, sem B3", det[(det.peso_real < 250) & (det.lote != "B3")]),
-                ("Sem fotos idênticas", det[~det.duplicata])]
+                ("Abaixo de 250 kg, sem B3", det[(det.peso_real < 250) & (det.lote != "B3")])]
     escrever(f"\nDetecção: {df.novo_yolo.notna().sum()} de {len(df)} fotos")
     for titulo, s in recortes:
         escrever(f"\n{titulo}")
@@ -82,10 +86,10 @@ def relatorio(df, tem_ref, escrever):
     if tem_ref:
         escrever("\nDiferença de erro, nas mesmas fotos (negativo = o modelo novo erra menos)")
         erro = {c: np.abs(det[c] - det.peso_real).to_numpy() for _, c in colunas}
-        escrever("  novo − ResNet18 atual:   " + diferenca(det.key, erro["novo_yolo"], erro["r18_yolo"]))
-        escrever("  novo − EfficientNet:     " + diferenca(det.key, erro["novo_yolo"], erro["ef_yolo"]))
+        escrever("  novo − ResNet18-Ref:     " + diferenca(det.key, erro["novo_yolo"], erro["r18_yolo"]))
+        escrever("  novo − EffNetV2-384:     " + diferenca(det.key, erro["novo_yolo"], erro["ef_yolo"]))
 
-    escrever("\nDuas fotos do mesmo animal (lateral + traseira, média em log)")
+    escrever("\nDuas fotos do mesmo animal (lateral + traseira, média aritmética em kg)")
     for nome, c in colunas:
         ch, real, lat, tra, med = fundir(det, c)
         if not len(ch):
@@ -106,7 +110,8 @@ def main():
     ap.add_argument("--limite", type=int, default=None, help="avalia só N fotos (teste)")
     args = ap.parse_args()
 
-    hold = pd.read_csv(os.path.join(MODELOS, "modelos_final_singleview", "predicoes_holdout.csv"))
+    div = pd.read_csv(DIVISOES)
+    hold = div[div.conjunto == "teste_final"].rename(columns={"peso_kg": "peso_real"}).reset_index(drop=True)
     if args.limite:
         hold = hold.sample(args.limite, random_state=0)
     itens = {(it[0], it[4]): it for it in listar_imagens()}
@@ -126,10 +131,7 @@ def main():
             print(f"    {i}/{len(hold)} | {(time.time() - inicio) / i * 1000:.0f} ms por foto", flush=True)
     df = pd.DataFrame(linhas)
 
-    hashes = {os.path.basename(it[1]): md5(it[1]) for it in itens.values() if it[5] <= 430}
-    repetidos = pd.Series(hashes).value_counts()
-    repetidos = set(repetidos[repetidos > 1].index)
-    df["duplicata"] = df["arquivo"].map(lambda a: hashes.get(a) in repetidos)
+    df["duplicata"] = False  # as fotos idênticas já estão fora do teste final; coluna mantida por compatibilidade
 
     tem_ref = os.path.exists(REFERENCIA)
     if tem_ref:

@@ -1,0 +1,11 @@
+Fotos do desenvolvimento: 6304
+  só cow:     detectou 5766 (91.5%), rejeitou 538 (8.5%)
+  5 classes:  detectou 6245 (99.1%), rejeitou 59 (0.9%)
+  classe da maior máscara (5 classes): cow 5628, horse 516, elephant 55, dog 36, sheep 10
+  por vista:
+    rear: n=2073 | rejeição só cow 24.4% | 5 classes 2.5%
+    side: n=4231 | rejeição só cow 0.8% | 5 classes 0.2%
+  por lote:
+    B2: n=837 | rejeição só cow 10.6% | 5 classes 0.1%
+    B3: n=2163 | rejeição só cow 0.1% | 5 classes 0.0%
+    B4: n=3304 | rejeição só cow 13.5% | 5 classes 1.8%

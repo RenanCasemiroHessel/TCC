@@ -36,13 +36,23 @@ AREA_MINIMA_PX = 1000
 FAIXA_CONFIAVEL_KG = (90.0, 248.0)
 MARGEM_P80_KG = 37.6  # percentil 80 do erro da ResNet18-YOLO no teste final
 
+# Classe mostrada na tela: posição da estimativa em relação à faixa em que o modelo erra menos.
+# As antigas Leve (< 250), Médio e Pesado não serviam: a ResNet18-YOLO estimou só 2 das 1.103 fotos do
+# teste final acima de 250 kg, então quase todo animal saía "Leve".
 FAIXAS = [
-    (0, 250, "Leve (< 250 kg)"),
-    (250, 400, "Médio (250–400 kg)"),
-    (400, 9999, "Pesado (> 400 kg)"),
+    (0, FAIXA_CONFIAVEL_KG[0], "Abaixo de 90 kg"),
+    (FAIXA_CONFIAVEL_KG[0], FAIXA_CONFIAVEL_KG[1], "Entre 90 e 248 kg"),
+    (FAIXA_CONFIAVEL_KG[1], float("inf"), "Acima de 248 kg"),
 ]
+MAX_UPLOAD_MB = 20
 
 app = Flask(__name__, static_folder=FRONTEND_DIST, static_url_path="")
+app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 * 1024  # acima disso o Flask responde 413
+
+
+@app.errorhandler(413)
+def arquivo_grande(_erro):
+    return jsonify({"erro": f"Foto grande demais (limite de {MAX_UPLOAD_MB} MB)."}), 413
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 modelo_cache = None

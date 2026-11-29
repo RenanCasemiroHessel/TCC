@@ -5,7 +5,7 @@
 # Se parar, rode de novo: cada etapa retoma de onde estava.
 set -e
 cd "$(dirname "$0")/.."
-PY=.venv/bin/python
+PY=${PY:-python}  # troque por variável de ambiente, ex.: PY=.venv/bin/python sh ...
 CACHE=dados/cache_singleview_yolo_256
 SAIDA=modelos/modelos_r18_yolo
 

@@ -6,7 +6,8 @@ export function clampPct(kg: number): number {
 }
 
 export function pillClass(faixa: string): string {
-  if (faixa.startsWith('Leve')) return 'pill pill-leve'
-  if (faixa.startsWith('Médio')) return 'pill pill-medio'
-  return 'pill pill-pesado'
+  // dentro da faixa em que o modelo erra menos: verde; fora dela: cor de aviso
+  if (faixa.startsWith('Entre')) return 'pill pill-leve'
+  if (faixa.startsWith('Abaixo') || faixa.startsWith('Acima')) return 'pill pill-medio'
+  return 'pill pill-pesado' // registros antigos do histórico (Leve, Médio, Pesado)
 }

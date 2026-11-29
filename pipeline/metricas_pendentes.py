@@ -39,7 +39,7 @@ def metricas(y, p):
                 a20=float((pc <= 20).mean() * 100), p80=float(np.percentile(e, 80)), vies=float((p - y).mean()))
 
 
-def ic_foto(e, B=5000, seed=0):
+def ic_foto(e, B=2000, seed=0):
     """IC 95% do MAE reamostrando fotos (no E1, uma foto por animal), como na Tabela XI."""
     idx = np.random.default_rng(seed).integers(0, len(e), (B, len(e)))
     return [float(x) for x in np.percentile(e[idx].mean(1), [2.5, 97.5])]
@@ -73,7 +73,7 @@ def e1():
     for nome in ("mediana", "media"):
         p = np.array([out[nome]["constante_por_dobra"][int(k)] for k in dobra])
         d = np.abs(p - y) - np.abs(cnn - y)
-        out["dif_constante_menos_cnn"][nome] = dict(dif=float(d.mean()), ic=ic_animal(d, df.key.values, B=5000),
+        out["dif_constante_menos_cnn"][nome] = dict(dif=float(d.mean()), ic=ic_animal(d, df.key.values),
                                                     p=float(wilcoxon(np.abs(p - y), np.abs(cnn - y)).pvalue))
     df[["key", "vista", "lote", "fold", "peso_real", "peso_pred"]].rename(
         columns={"key": "id_animal", "fold": "dobra", "peso_pred": "pred_resnet18_e1"}).to_csv(

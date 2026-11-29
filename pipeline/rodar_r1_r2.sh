@@ -8,7 +8,7 @@
 # Se parar, rode de novo: o treino da CNN retoma do último checkpoint.
 set -e
 cd "$(dirname "$0")/.."
-PY=.venv/bin/python
+PY=${PY:-python}  # troque por variável de ambiente, ex.: PY=.venv/bin/python sh ...
 REF=dados/cache_singleview_256
 
 echo "=== Início: $(date '+%d/%m %H:%M')"
