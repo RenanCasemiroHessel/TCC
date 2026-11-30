@@ -116,6 +116,17 @@ As predições por foto de cada modelo estão no repositório, em `modelos/<mode
 
 ## Como reproduzir
 
+Depois de preparar os dados (passo 1), um único comando roda as etapas na ordem certa, porque cada uma usa o que a anterior grava:
+
+```bash
+sh pipeline/rodar.sh                 # todos os treinos, as predições e as tabelas
+sh pipeline/rodar.sh --lista         # mostra as etapas
+sh pipeline/rodar.sh resnet18_yolo   # só uma etapa, pelo nome do script
+sh pipeline/rodar.sh tabelas         # só as tabelas (sem a base e sem os pesos, ~1 min)
+```
+
+O nome da etapa é o do script em `pipeline/`, com ou sem o prefixo (`treinar_`, `reproduzir_`) e o `.sh`; dá para pedir várias, que rodam na ordem dada. Cada script também roda sozinho, como nas seções abaixo.
+
 ### 1. Dados e recortes
 
 ```bash
@@ -131,19 +142,18 @@ Cada script grava numa pasta nova de `modelos/` e retoma do último checkpoint s
 
 | Experimento | Comando |
 |---|---|
-| ResNet18-YOLO (protótipo) | `sh pipeline/rodar_noite_yolo.sh` |
-| E1 sem fotos idênticas (ResNet18-E1, Ridge, XGBoost, MLP) e controles de máscara e de arquitetura | `sh pipeline/rodar_r1_r2.sh` |
-| ResNet18-Ref e EffNetV2-384 sem fotos idênticas (E2 e E3) e cenários A, B e C | `sh pipeline/rodar_r4.sh` |
+| ResNet18-YOLO (protótipo) | `sh pipeline/treinar_resnet18_yolo.sh` |
+| E1 sem fotos idênticas (ResNet18-E1, Ridge, XGBoost, MLP) e controles de máscara e de arquitetura | `sh pipeline/treinar_e1_e_controles.sh` |
+| ResNet18-Ref e EffNetV2-384 sem fotos idênticas (E2 e E3) e cenários A, B e C | `sh pipeline/treinar_resnet18_ref_e_effnet.sh` |
+| Pedidos da revisão final: ablação do E1, sementes 1 a 4 da ResNet18-YOLO e dos controles, ResNet18-Ref com 5 dobras, cenário B' e YOLO11 no desenvolvimento | `sh pipeline/treinar_sementes_e_ablacao.sh` |
 
-| Pedidos da revisão final: ablação do E1, sementes 1 a 4 da ResNet18-YOLO e dos controles, ResNet18-Ref com 5 dobras, cenário B' e YOLO11 no desenvolvimento | `sh pipeline/rodar_parecer.sh` |
-
-Os scripts usam o interpretador da variável `PY` (padrão: `python`), por exemplo `PY=.venv/bin/python sh pipeline/rodar_r4.sh`; no Windows, rode-os pelo Git Bash ou WSL, ou copie os comandos.
+Os scripts usam o interpretador da variável `PY` (padrão: `python`), por exemplo `PY=.venv/bin/python sh pipeline/treinar_resnet18_ref_e_effnet.sh`; no Windows, rode-os pelo Git Bash ou WSL, ou copie os comandos.
 
 Os hiperparâmetros de cada configuração estão nesses scripts e em `modelos/<modelo>/resultados.json`. A semente de treino (`--seed-treino`, padrão 42) muda a inicialização, a ordem dos lotes e os aumentos; as dobras, a validação interna e o teste final usam sementes fixas e não mudam com ela. Na GPU, com precisão mista, sem modo determinístico e com `num_workers=4`, dois treinos com a mesma semente podem não dar resultados idênticos; por isso a variação entre sementes é medida com cinco treinos, e não com um.
 
 ### 3. Tabelas do texto
 
-Recalcula as tabelas só a partir das predições que estão no repositório, sem a base e sem os pesos (cerca de um minuto):
+Recalcula as tabelas e as figuras só a partir das predições que estão no repositório, sem a base e sem os pesos (cerca de um minuto):
 
 ```bash
 sh pipeline/reproduzir_tabelas.sh
@@ -169,7 +179,7 @@ sh pipeline/reproduzir_com_base.sh
 | `avaliar_uso_real.py` | predições de um modelo no caminho do aplicativo (cenário C) | sim, e pesos |
 | `medir_custo.py` | tempo de uma passada de cada rede e tamanho em disco | pesos |
 
-Regra única de avaliação: IC 95% por bootstrap dos animais, com 2.000 reamostragens; média das duas vistas aritmética, em kg; teste do teste final pela lista `conjunto == "teste_final"` de `resultados/divisoes/divisoes_por_imagem.csv`. O IC impresso pelo script de treino e gravado em `modelos/<modelo>/resultados.json` (função `resumo_oof`) reamostra fotos, e não animais, e serve só para acompanhar o treino: os IC do texto são os de `resultados/estatisticas/`.
+Regra única de avaliação: IC 95% por bootstrap dos animais, com 2.000 reamostragens; média das duas vistas aritmética, em kg; lista do teste final tirada de `resultados/divisoes/divisoes_por_imagem.csv` (`conjunto == "teste_final"`). O IC impresso pelo script de treino e gravado em `modelos/<modelo>/resultados.json` (função `resumo_oof`) reamostra fotos, e não animais, e serve só para acompanhar o treino: os IC do texto são os de `resultados/estatisticas/`.
 
 ### 4. Protótipo
 

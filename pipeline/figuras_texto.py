@@ -35,7 +35,8 @@ def kg(x, sinal=True):
 def salvar(fig, nome):
     os.makedirs(SAIDA, exist_ok=True)
     for ext in ("pdf", "png"):
-        fig.savefig(os.path.join(SAIDA, f"{nome}.{ext}"), dpi=300)
+        meta = {"CreationDate": None} if ext == "pdf" else {}  # sem data: o PDF não muda a cada execução
+        fig.savefig(os.path.join(SAIDA, f"{nome}.{ext}"), dpi=300, metadata=meta)
     plt.close(fig)
 
 

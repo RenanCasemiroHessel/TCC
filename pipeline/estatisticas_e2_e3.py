@@ -12,7 +12,7 @@ Seções (e onde aparecem no texto):
   4. todos os modelos no cenário C, vistas e recortes ...................... Tabela de E3, E2 no cenário C
   5. comparações pareadas da ResNet18-YOLO com os controles ................ texto de E3
   6. faixas de peso e extrapolação ......................................... Tabela de faixas
-  7. sementes de treino (se os treinos de rodar_parecer.sh existirem) ....... variação entre sementes
+  7. sementes de treino (se os treinos de treinar_sementes_e_ablacao.sh existirem) ....... variação entre sementes
   8. ResNet18-Ref com 5 dobras, Ridge e XGBoost no cenário C, YOLO no desenvolvimento
 Grava resultados/estatisticas/e2_e3.json e imprime um resumo. Nada é treinado.
 Uso: python pipeline/estatisticas_e2_e3.py
@@ -259,6 +259,13 @@ if ref5:
                      final_dp=float(np.std([v["final"]["mae"] for v in ref5.values()], ddof=1)) if len(ref5) > 1 else None,
                      c_media=float(np.mean([v["cenario_c"]["mae"] for v in ref5.values()])),
                      c_dp=float(np.std([v["cenario_c"]["mae"] for v in ref5.values()], ddof=1)) if len(ref5) > 1 else None)
+    # comparações pareadas no cenário C com a semente 42 da Ref de 5 dobras (parágrafo "Número de dobras")
+    if 42 in ref5:
+        p5 = det[["key", "vista"]].merge(uso_real("modelos/sementes/r18_ref_5dobras_s42"), on=["key", "vista"], how="left")
+        e5 = np.abs(y - p5.novo_yolo.to_numpy())
+        S["ref5"]["cmp"] = {"ref5-r18": par(e5, np.abs(y - det[MOD["r18"]]), g),
+                            "r18yolo-ref5": par(np.abs(y - det[MOD["r18yolo"]]), e5, g),
+                            "mask-ref5": par(np.abs(y - det[MOD["mask"]]), e5, g)}
 
 # 8b. Ridge e XGBoost no cenário C (tabulares_cenario_c.py), contra a ResNet18-YOLO nas mesmas fotos
 if os.path.exists(TAB_C):
@@ -332,6 +339,8 @@ for k, v in S["apagado_c"].items():
 if "ref5" in S:
     print(f"ref5: final {S['ref5']['final_media']:.2f} ± {S['ref5']['final_dp']} | C {S['ref5']['c_media']:.2f} ± {S['ref5']['c_dp']} "
           f"| {[(s_, round(v['final']['mae'], 2), round(v['cenario_c']['mae'], 2)) for s_, v in S['ref5']['por_semente'].items()]}")
+    for k, v in S["ref5"].get("cmp", {}).items():
+        print(f"ref5 cmp {k}: {v['dif']:+.2f} [{v['ic'][0]:+.2f},{v['ic'][1]:+.2f}] p {v['p']:.3g}")
 for k, v in S.get("tabulares_c", {}).items():
     print(f"tabular C {k}: MAE {v['mae']:.2f} {ci(v)} R2 {v['r2']:.3f} a10 {v['a10']:.1f} | − r18yolo {dd(v['menos_r18yolo'])}")
 if "yolo_dev" in S:

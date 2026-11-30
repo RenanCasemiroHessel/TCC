@@ -10,7 +10,7 @@
 # Se parar, rode de novo: cada treino retoma do último checkpoint e as etapas já concluídas pulam.
 set -e
 cd "$(dirname "$0")/.."
-PY=${PY:-.venv/bin/python}
+PY=${PY:-python}  # troque por variável de ambiente, ex.: PY=.venv/bin/python sh ...
 REF=dados/cache_singleview_256
 YOLO=dados/cache_singleview_yolo_256
 SEM=modelos/sementes

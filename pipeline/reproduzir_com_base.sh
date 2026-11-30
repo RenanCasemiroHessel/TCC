@@ -2,7 +2,7 @@
 # Refaz as predições e listas usadas pelas tabelas e, no fim, recalcula as tabelas (reproduzir_tabelas.sh).
 # Precisa da base pública (preparar_dataset_estendido.py), dos caches (preparar_cache_singleview.py e
 # preparar_cache_yolo.py) e dos pesos da release v1.0 descompactados na raiz. Leva cerca de 2 h na GPU.
-# Os treinos em si estão em rodar_noite_yolo.sh, rodar_r1_r2.sh, rodar_r4.sh e rodar_parecer.sh.
+# Os treinos em si estão em treinar_resnet18_yolo.sh, treinar_e1_e_controles.sh, treinar_resnet18_ref_e_effnet.sh e treinar_sementes_e_ablacao.sh.
 set -e
 cd "$(dirname "$0")/.."
 PY=${PY:-python}
