@@ -13,5 +13,4 @@ authors:
     given-names: "Rafael Takahagi"
   - family-names: "Hessel"
     given-names: "Renan Casemiro"
-# Depois de arquivar a release no Zenodo, acrescente a linha abaixo com o DOI recebido:
-# doi: "10.5281/zenodo.XXXXXXX"
+doi: "10.5281/zenodo.24667667"
