@@ -25,7 +25,7 @@ descricao() {
         treinar_resnet18_ref_e_effnet)  echo "ResNet18-Ref e EffNetV2-384 sem fotos idênticas e cenários A, B e C" ;;
         treinar_sementes_e_ablacao)     echo "Ablação do E1, sementes 1 a 4, Ref de 5 dobras, cenário B' e YOLO no desenvolvimento" ;;
         reproduzir_com_base)            echo "Divisões, duplicatas, Ridge/XGBoost no cenário C, cenários e custo (precisa da base); ~2 h" ;;
-        reproduzir_tabelas)             echo "Tabelas e estatísticas a partir das predições (não precisa da base); ~1 min" ;;
+        reproduzir_tabelas)             echo "Tabelas, estatísticas, calibração e figuras a partir das predições (não precisa da base); ~1 min" ;;
     esac
 }
 

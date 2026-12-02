@@ -16,14 +16,14 @@ No teste final da base pública, com animais fora do treino:
 - **condições do protótipo** (máscara do YOLO11, sem medidas do marcador de escala): conjunto de cinco ResNet18-YOLO com **MAE de 24,19 kg** (MAPE 15,5%) nas 1.103 fotos com detecção;
 - **máscara de referência e medidas do marcador**: conjunto de três ResNet18 com MAE de 22,27 kg nas 1.107 fotos.
 
-Os erros passam de 37 kg abaixo de 100 kg e acima de 250 kg. Os resultados valem para a base pública (gado de Bangladesh, de 36 a 420 kg); não houve validação em campo, com Nelore nem com pesagens sucessivas, e o sistema não substitui a balança.
+Os erros passam de 37 kg abaixo de 100 kg e acima de 200 kg. Os resultados valem para a base pública (gado de Bangladesh, de 36 a 420 kg); não houve validação em campo, com Nelore nem com pesagens sucessivas, e o sistema não substitui a balança.
 
 ---
 
 ## Base de dados
 
 - **Fonte:** [BMGF-LivestockWeight-CV](https://www.kaggle.com/datasets/sadhliroomyprime/cattle-weight-detection-model-dataset-12k), baixada com `kagglehub`, lotes B2, B3 e B4.
-- **Base usada:** 7.465 fotos de 5.023 animais, de 36 a 420 kg. Todos os animais têm foto lateral; 2.442 têm também a traseira. As 6 fotos acima de 430 kg ficam fora de todos os treinos e servem só para testar a extrapolação.
+- **Base usada:** 7.465 fotos de 5.023 animais, de 36 a 420 kg. Todos os animais têm foto lateral; 2.442 têm também a traseira. As 6 fotos acima de 420 kg ficam fora de todos os treinos e servem só para testar a extrapolação.
 - **Fotos idênticas:** 27 grupos de arquivos com o mesmo MD5 (54 fotos, 26 grupos com pesos diferentes) foram retirados de todos os treinos. A lista está em [`resultados/divisoes/fotos_identicas_removidas.csv`](resultados/divisoes/fotos_identicas_removidas.csv); a verificação por MD5 e dHash (com a rotação EXIF aplicada), em `pipeline/verificar_duplicatas.py`.
 - **Divisões:** 15% dos animais (semente 123) formam o teste final; o restante é dividido em dobras agrupadas por animal. O conjunto e a dobra de cada foto em cada modelo estão em [`resultados/divisoes/divisoes_por_imagem.csv`](resultados/divisoes/divisoes_por_imagem.csv).
 
@@ -83,7 +83,7 @@ pip install -r requirements.txt
 
 ### Modelos treinados
 
-Os pesos não ficam no repositório. Eles estão na [release v1.0 do GitHub](https://github.com/RenanCasemiroHessel/TCC/releases/tag/v1.0), com o melhor checkpoint de cada dobra (`sv2_fold*.pth`). Descompacte na raiz do projeto; cada `.zip` recria as pastas de `modelos/` ou `arquivo/`. O `SHA256SUMS.txt` confere a integridade dos downloads (`sha256sum -c SHA256SUMS.txt`).
+Os pesos não ficam no repositório. Eles estão na [release v1.1 do GitHub](https://github.com/RenanCasemiroHessel/TCC/releases/tag/v1.1), com o melhor checkpoint de cada dobra (`sv2_fold*.pth`). Descompacte na raiz do projeto; cada `.zip` recria as pastas de `modelos/` ou `arquivo/`. O `SHA256SUMS.txt` confere a integridade dos downloads (`sha256sum -c SHA256SUMS.txt`).
 
 **Modelos usados no texto**, um `.zip` por modelo:
 
@@ -170,6 +170,7 @@ sh pipeline/reproduzir_com_base.sh
 | `estatisticas_e1.py` | tabela do E1, comparações (Wilcoxon com Holm) e ablação | não |
 | `estatisticas_e2_e3.py` | vistas (E2), segmentação, cenários A/B'/B/C, H2, controles, sementes e Ref de 5 dobras (E3) | não |
 | `metricas_pendentes.py` | previsão constante, RMSE, resíduos por faixa e conferência dos valores-p | não |
+| `calibracao_cenario_c.py` | viés e MAPE por faixa de peso real e estimado, inclinação, "esticar" e recalibração linear (cenário C) | não |
 | `figuras_texto.py` | figuras dos cenários e da dispersão da ResNet18-YOLO | não |
 | `exportar_divisoes.py` | divisões por imagem e lista das 54 fotos idênticas | sim |
 | `verificar_duplicatas.py` | MD5 e dHash entre e dentro dos lotes | sim |
